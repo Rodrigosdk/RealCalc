@@ -115,6 +115,7 @@ enum FutureValueValidationMessage implements ErrorMessages {
 }
 
 enum ValueCorrectionValidationMessage implements ErrorMessages {
+  invalidPeriodInput('Informe um período válido.'),
   invalidPeriod(
     "A data inicial não pode ser maior do que a data final. Por favor, corrija o intervalo selecionado.",
   ),
