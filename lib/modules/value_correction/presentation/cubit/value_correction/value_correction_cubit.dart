@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:real_calc/core/errors/messages.dart';
 
 import '../../../domain/enum/correction_index.dart';
 import '../../../domain/repositories/i_correction_series_repository.dart';
@@ -20,6 +21,10 @@ class ValueCorrectionCubit extends Cubit<ValueCorrectionState> {
     this._requestValidator,
   ) : super(ValueCorrectionInitial());
 
+  /// Identifica o cálculo mais recente: respostas de um cálculo anterior (ou de
+  /// antes de um [reset]) chegam atrasadas e são descartadas.
+  int _request = 0;
+
   Future<void> calculate({
     required CorrectionIndex index,
     required String initialDate,
@@ -27,8 +32,35 @@ class ValueCorrectionCubit extends Cubit<ValueCorrectionState> {
     required String percentage,
     required String value,
   }) async {
+    final request = ++_request;
     emit(ValueCorrectionLoading());
 
+    try {
+      await _calculate(
+        request,
+        index: index,
+        initialDate: initialDate,
+        finalDate: finalDate,
+        percentage: percentage,
+        value: value,
+      );
+    } on Object catch (error, stackTrace) {
+      addError(error, stackTrace);
+      _emitIfCurrent(
+        request,
+        ValueCorrectionError(UnexpectedErrorMessages.defaultError.message),
+      );
+    }
+  }
+
+  Future<void> _calculate(
+    int request, {
+    required CorrectionIndex index,
+    required String initialDate,
+    required String finalDate,
+    required String percentage,
+    required String value,
+  }) async {
     final params = _requestParser.parse(
       index: index,
       initialDate: initialDate,
@@ -37,7 +69,11 @@ class ValueCorrectionCubit extends Cubit<ValueCorrectionState> {
       value: value,
     );
     if (params == null) {
-      emit(const ValueCorrectionError('Informe um período válido.'));
+      emit(
+        ValueCorrectionError(
+          ValueCorrectionValidationMessage.invalidPeriodInput.message,
+        ),
+      );
       return;
     }
 
@@ -55,6 +91,8 @@ class ValueCorrectionCubit extends Cubit<ValueCorrectionState> {
       start: params.period.initial,
       end: params.period.end,
     );
+    // Um cálculo mais recente (ou um reset) já está a caminho.
+    if (isClosed || request != _request) return;
 
     final seriesError = seriesResult.getErrorOrNull();
     if (seriesError != null) {
@@ -74,5 +112,12 @@ class ValueCorrectionCubit extends Cubit<ValueCorrectionState> {
     );
   }
 
-  void reset() => emit(ValueCorrectionInitial());
+  void reset() {
+    _request++;
+    emit(ValueCorrectionInitial());
+  }
+
+  void _emitIfCurrent(int request, ValueCorrectionState state) {
+    if (!isClosed && request == _request) emit(state);
+  }
 }

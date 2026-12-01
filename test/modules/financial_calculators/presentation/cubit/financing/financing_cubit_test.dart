@@ -173,4 +173,54 @@ void main() {
       expect: () => [isA<FinancingLoading>(), isA<FinancingError>()],
     );
   });
+
+  group('FinancingCubit - exceções e campo calculado', () {
+    final params = FinancialCalculation(
+      initialValue: 1000,
+      periods: 12,
+      rate: 1,
+      finalValue: 0,
+    );
+
+    blocTest<FinancingCubit, FinancingState>(
+      'exceção no caso de uso termina em erro, não em carregando',
+      setUp: () {
+        when(
+          () => mockUseCase.calculate(params),
+        ).thenThrow(StateError('falha'));
+      },
+      build: () => FinancingCubit(mockUseCase),
+      act: (cubit) => cubit.calculate(params),
+      expect: () => [
+        isA<FinancingLoading>(),
+        isA<FinancingError>().having(
+          (e) => e.message,
+          'message',
+          UnexpectedErrorMessages.defaultError.message,
+        ),
+      ],
+      errors: () => [isA<StateError>()],
+    );
+
+    blocTest<FinancingCubit, FinancingState>(
+      'informa o campo que o cálculo preencheu',
+      setUp: () {
+        when(() => mockUseCase.calculate(params)).thenReturn(
+          SuccessResult<Failure, FinancialCalculation>(
+            params.copyWith(finalValue: 1126.83),
+          ),
+        );
+      },
+      build: () => FinancingCubit(mockUseCase),
+      act: (cubit) => cubit.calculate(params),
+      expect: () => [
+        isA<FinancingLoading>(),
+        isA<FinancingCalculated>().having(
+          (s) => s.calculatedField,
+          'calculatedField',
+          FinancialCalculationTarget.finalValue,
+        ),
+      ],
+    );
+  });
 }

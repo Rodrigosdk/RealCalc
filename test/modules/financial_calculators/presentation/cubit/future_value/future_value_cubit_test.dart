@@ -5,6 +5,7 @@ import 'package:real_calc/core/errors/failures.dart';
 import 'package:real_calc/core/errors/messages.dart';
 import 'package:real_calc/core/seed_works/result.dart';
 import 'package:real_calc/modules/financial_calculators/domain/entities/financial_calculation.dart';
+import 'package:real_calc/modules/financial_calculators/domain/enum/financial_calculation_target.dart';
 import 'package:real_calc/modules/financial_calculators/use_case/future_value/i_calculate_future_value.dart';
 import 'package:real_calc/modules/financial_calculators/presentation/cubit/future_value/future_value_cubit.dart';
 
@@ -162,6 +163,56 @@ void main() {
       build: () => cubit,
       act: (cubit) => cubit.calculate(futureForFinalValue),
       expect: () => [isA<FutureValueLoading>(), isA<FutureValueError>()],
+    );
+  });
+
+  group('FutureValueCubit - exceções e campo calculado', () {
+    final params = FinancialCalculation(
+      initialValue: 1000,
+      periods: 12,
+      rate: 1,
+      finalValue: 0,
+    );
+
+    blocTest<FutureValueCubit, FutureValueState>(
+      'exceção no caso de uso termina em erro, não em carregando',
+      setUp: () {
+        when(
+          () => mockUseCase.calculate(params),
+        ).thenThrow(StateError('falha'));
+      },
+      build: () => FutureValueCubit(mockUseCase),
+      act: (cubit) => cubit.calculate(params),
+      expect: () => [
+        isA<FutureValueLoading>(),
+        isA<FutureValueError>().having(
+          (e) => e.message,
+          'message',
+          UnexpectedErrorMessages.defaultError.message,
+        ),
+      ],
+      errors: () => [isA<StateError>()],
+    );
+
+    blocTest<FutureValueCubit, FutureValueState>(
+      'informa o campo que o cálculo preencheu',
+      setUp: () {
+        when(() => mockUseCase.calculate(params)).thenReturn(
+          SuccessResult<Failure, FinancialCalculation>(
+            params.copyWith(finalValue: 1126.83),
+          ),
+        );
+      },
+      build: () => FutureValueCubit(mockUseCase),
+      act: (cubit) => cubit.calculate(params),
+      expect: () => [
+        isA<FutureValueLoading>(),
+        isA<FutureValueCalculated>().having(
+          (s) => s.calculatedField,
+          'calculatedField',
+          FinancialCalculationTarget.finalValue,
+        ),
+      ],
     );
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -338,6 +340,182 @@ void main() {
           (state) => state.message,
           'message',
           'Erro de conexão com o servidor',
+        ),
+      ],
+    );
+  });
+
+  group('ValueCorrectionCubit - exceções e respostas fora de ordem', () {
+    ValueCorrectionCubit buildCubit() => ValueCorrectionCubit(
+      repository,
+      calculateValueCorrection,
+      ValueCorrectionRequestParser(CorrectionFormDateParser()),
+      ValueCorrectionRequestValidator(ValueCorrectionValidation()),
+    );
+
+    final series = SuccessResult<ErrorMessages, List<SeriesPoint>>([
+      SeriesPoint(date: DateTime(2024, 1, 1), value: 1.5),
+    ]);
+
+    Future<void> calculateIpca(ValueCorrectionCubit cubit, String value) =>
+        cubit.calculate(
+          index: CorrectionIndex.ipca,
+          initialDate: '01/2024',
+          finalDate: '01/2024',
+          percentage: '',
+          value: value,
+        );
+
+    void stubCalculationEchoingParams() {
+      when(
+        () => calculateValueCorrection.call(
+          params: any<ValueCorrection>(named: 'params'),
+          series: any<List<SeriesPoint>>(named: 'series'),
+          type: any<SeriesKind>(named: 'type'),
+        ),
+      ).thenAnswer(
+        (invocation) => SuccessResult<Failure, ValueCorrection>(
+          invocation.namedArguments[#params] as ValueCorrection,
+        ),
+      );
+    }
+
+    /// Cada chamada ao repositório fica pendente até o teste completá-la.
+    List<Completer<Result<ErrorMessages, List<SeriesPoint>>>> pendingSeries() {
+      final pending = <Completer<Result<ErrorMessages, List<SeriesPoint>>>>[];
+      when(
+        () => repository.getSeries(
+          index: any(named: 'index'),
+          start: any<DateTime>(named: 'start'),
+          end: any<DateTime>(named: 'end'),
+        ),
+      ).thenAnswer((_) {
+        final completer = Completer<Result<ErrorMessages, List<SeriesPoint>>>();
+        pending.add(completer);
+        return completer.future;
+      });
+      return pending;
+    }
+
+    blocTest<ValueCorrectionCubit, ValueCorrectionState>(
+      'exceção ao buscar a série termina em erro, não em carregando',
+      setUp: () {
+        when(
+          () => repository.getSeries(
+            index: any(named: 'index'),
+            start: any<DateTime>(named: 'start'),
+            end: any<DateTime>(named: 'end'),
+          ),
+        ).thenThrow(StateError('falha'));
+      },
+      build: buildCubit,
+      act: (cubit) => calculateIpca(cubit, '100'),
+      expect: () => [
+        isA<ValueCorrectionLoading>(),
+        isA<ValueCorrectionError>().having(
+          (s) => s.message,
+          'message',
+          UnexpectedErrorMessages.defaultError.message,
+        ),
+      ],
+      errors: () => [isA<StateError>()],
+    );
+
+    blocTest<ValueCorrectionCubit, ValueCorrectionState>(
+      'exceção no caso de uso termina em erro, não em carregando',
+      setUp: () {
+        when(
+          () => repository.getSeries(
+            index: any(named: 'index'),
+            start: any<DateTime>(named: 'start'),
+            end: any<DateTime>(named: 'end'),
+          ),
+        ).thenAnswer((_) async => series);
+        when(
+          () => calculateValueCorrection.call(
+            params: any<ValueCorrection>(named: 'params'),
+            series: any<List<SeriesPoint>>(named: 'series'),
+            type: any<SeriesKind>(named: 'type'),
+          ),
+        ).thenThrow(StateError('falha'));
+      },
+      build: buildCubit,
+      act: (cubit) => calculateIpca(cubit, '100'),
+      expect: () => [
+        isA<ValueCorrectionLoading>(),
+        isA<ValueCorrectionError>().having(
+          (s) => s.message,
+          'message',
+          UnexpectedErrorMessages.defaultError.message,
+        ),
+      ],
+      errors: () => [isA<StateError>()],
+    );
+
+    late List<Completer<Result<ErrorMessages, List<SeriesPoint>>>> pending;
+
+    blocTest<ValueCorrectionCubit, ValueCorrectionState>(
+      'a primeira chamada respondendo por último não sobrescreve a segunda',
+      setUp: () {
+        pending = pendingSeries();
+        stubCalculationEchoingParams();
+      },
+      build: buildCubit,
+      act: (cubit) async {
+        final first = calculateIpca(cubit, '100');
+        final second = calculateIpca(cubit, '200');
+
+        pending[1].complete(series);
+        await second;
+        pending[0].complete(series);
+        await first;
+      },
+      expect: () => [
+        isA<ValueCorrectionLoading>(),
+        isA<ValueCorrectionLoading>(),
+        isA<ValueCorrectionCalculated>().having(
+          (s) => s.result.originalValue,
+          'originalValue',
+          200,
+        ),
+      ],
+    );
+
+    blocTest<ValueCorrectionCubit, ValueCorrectionState>(
+      'resposta que chega depois de limpar não mostra resultado',
+      setUp: () {
+        pending = pendingSeries();
+        stubCalculationEchoingParams();
+      },
+      build: buildCubit,
+      act: (cubit) async {
+        final calculation = calculateIpca(cubit, '100');
+        cubit.reset();
+        pending.single.complete(series);
+        await calculation;
+      },
+      expect: () => [
+        isA<ValueCorrectionLoading>(),
+        isA<ValueCorrectionInitial>(),
+      ],
+    );
+
+    blocTest<ValueCorrectionCubit, ValueCorrectionState>(
+      'período ilegível usa a mensagem do ValueCorrectionValidationMessage',
+      build: buildCubit,
+      act: (cubit) => cubit.calculate(
+        index: CorrectionIndex.ipca,
+        initialDate: '13/2024',
+        finalDate: '01/2025',
+        percentage: '',
+        value: '100',
+      ),
+      expect: () => [
+        isA<ValueCorrectionLoading>(),
+        isA<ValueCorrectionError>().having(
+          (s) => s.message,
+          'message',
+          ValueCorrectionValidationMessage.invalidPeriodInput.message,
         ),
       ],
     );
