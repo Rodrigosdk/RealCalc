@@ -7,7 +7,7 @@ import 'package:real_calc/modules/financial_calculators/presentation/cubit/regul
 import 'package:real_calc/modules/home/presentation/cubit/greeting_cubit.dart';
 import 'package:real_calc/modules/home/presentation/cubit/selic_cubit.dart';
 
-class AppModuleTest extends AppModule {
+class AppModuleTest extends Module {
   final FinancingCubit financingCubit;
   final FutureValueCubit futureValueCubit;
   final SelicCubit selicCubit;
@@ -33,4 +33,7 @@ class AppModuleTest extends AppModule {
     i.addInstance<FinancingFormCubit>(financingFormCubit);
     i.addInstance<RegularDepositsCubit>(regularDepositsCubit);
   }
+
+  @override
+  void routes(RouteManager r) => AppModule().routes(r);
 }
