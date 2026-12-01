@@ -12,6 +12,7 @@ enum UnexpectedErrorMessages implements ErrorMessages {
 
 enum ServerErrorMessages implements ErrorMessages {
   connectionError("Erro de conexão com o servidor"),
+  httpError("O servidor respondeu com erro. Tente novamente mais tarde"),
   invalidResponse("O servidor não devolveu dados válidos");
 
   @override
