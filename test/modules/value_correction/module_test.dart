@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:real_calc/core/themes/app_theme.dart';
 import 'package:real_calc/modules/value_correction/module.dart';
+import 'package:real_calc/modules/value_correction/presentation/cubit/forms/value_correction_form_cubit.dart';
+import 'package:real_calc/modules/value_correction/presentation/cubit/value_correction/value_correction_cubit.dart';
 import 'package:real_calc/modules/value_correction/presentation/pages/value_correction_page.dart';
 
 void main() {
@@ -22,6 +24,21 @@ void main() {
 
     test('Deve garantir que o módulo foi inicializado com sucesso', () {
       expect(Modular.to, isNotNull);
+    });
+
+    test('cada rota recebe cubits novos, não os que o BlocProvider fechou', () {
+      final calculation = Modular.get<ValueCorrectionCubit>();
+      final form = Modular.get<ValueCorrectionFormCubit>();
+      addTearDown(calculation.close);
+      addTearDown(form.close);
+
+      final nextCalculation = Modular.get<ValueCorrectionCubit>();
+      final nextForm = Modular.get<ValueCorrectionFormCubit>();
+      addTearDown(nextCalculation.close);
+      addTearDown(nextForm.close);
+
+      expect(nextCalculation, isNot(same(calculation)));
+      expect(nextForm, isNot(same(form)));
     });
 
     testWidgets(

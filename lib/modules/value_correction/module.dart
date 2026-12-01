@@ -65,8 +65,9 @@ class ValueCorrectionModule extends Module {
     i.addLazySingleton<ICorrectionDataPreparer>(CorrectionDataPreparer.new);
     i.addLazySingleton<ICorrectionSeriesRepository>(SgsRepository.new);
     i.addLazySingleton<ICalculateValueCorrection>(CalculateValueCorrection.new);
-    i.addLazySingleton<ValueCorrectionFormCubit>(ValueCorrectionFormCubit.new);
-    i.addLazySingleton<ValueCorrectionCubit>(ValueCorrectionCubit.new);
+
+    i.add<ValueCorrectionFormCubit>(ValueCorrectionFormCubit.new);
+    i.add<ValueCorrectionCubit>(ValueCorrectionCubit.new);
   }
 
   @override
