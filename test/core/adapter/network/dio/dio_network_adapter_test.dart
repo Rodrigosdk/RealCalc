@@ -32,31 +32,87 @@ void main() {
     verify(() => dio.get<dynamic>('/selic')).called(1);
   });
 
-  test('get converte exceção em erro de servidor', () async {
-    when(
-      () => dio.get<dynamic>('/selic'),
-    ).thenThrow(DioException(requestOptions: RequestOptions(path: '/selic')));
+  RequestOptions options() => RequestOptions(path: '/selic');
+
+  Future<ErrorMessages?> failWith(Object error) async {
+    when(() => dio.get<dynamic>('/selic')).thenThrow(error);
+    final result = await adapter.get<Map<String, dynamic>>('/selic');
+    expect(result.isError, isTrue);
+    return result.getErrorOrNull();
+  }
+
+  group('sem conexão ou timeout vira erro de conexão', () {
+    for (final type in DioExceptionType.values.where(
+      (type) => type != DioExceptionType.badResponse,
+    )) {
+      test(type.name, () async {
+        expect(
+          await failWith(DioException(requestOptions: options(), type: type)),
+          ServerErrorMessages.connectionError,
+        );
+      });
+    }
+  });
+
+  for (final status in [404, 500, 503]) {
+    test('resposta HTTP $status vira erro do servidor', () async {
+      expect(
+        await failWith(
+          DioException.badResponse(
+            statusCode: status,
+            requestOptions: options(),
+            response: Response<dynamic>(
+              statusCode: status,
+              requestOptions: options(),
+            ),
+          ),
+        ),
+        ServerErrorMessages.httpError,
+      );
+    });
+  }
+
+  test('JSON que não decodifica vira resposta inválida', () async {
+    expect(
+      await failWith(
+        DioException(
+          requestOptions: options(),
+          error: const FormatException('Unexpected character'),
+        ),
+      ),
+      ServerErrorMessages.invalidResponse,
+    );
+  });
+
+  test('FormatException fora do Dio vira resposta inválida', () async {
+    expect(
+      await failWith(const FormatException('Unexpected character')),
+      ServerErrorMessages.invalidResponse,
+    );
+  });
+
+  test('erro de cast vira resposta inválida', () async {
+    Object castError;
+    try {
+      (Object() as dynamic) as String;
+      fail('o cast deveria falhar');
+    } on TypeError catch (error) {
+      castError = error;
+    }
+    expect(await failWith(castError), ServerErrorMessages.invalidResponse);
+  });
+
+  test('resposta em formato inesperado vira resposta inválida', () async {
+    when(() => dio.get<dynamic>('/selic')).thenAnswer(
+      (_) async => Response<dynamic>(
+        data: 'resposta inesperada',
+        requestOptions: options(),
+      ),
+    );
 
     final result = await adapter.get<Map<String, dynamic>>('/selic');
 
     expect(result.isError, isTrue);
-    expect(result.getErrorOrNull(), ServerErrorMessages.connectionError);
+    expect(result.getErrorOrNull(), ServerErrorMessages.invalidResponse);
   });
-
-  test(
-    'get converte resposta em formato inesperado em erro de servidor',
-    () async {
-      when(() => dio.get<dynamic>('/selic')).thenAnswer(
-        (_) async => Response<dynamic>(
-          data: 'resposta inesperada',
-          requestOptions: RequestOptions(path: '/selic'),
-        ),
-      );
-
-      final result = await adapter.get<Map<String, dynamic>>('/selic');
-
-      expect(result.isError, isTrue);
-      expect(result.getErrorOrNull(), ServerErrorMessages.connectionError);
-    },
-  );
 }
