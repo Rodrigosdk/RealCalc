@@ -62,32 +62,78 @@ class _ValueCorrectionPageState extends State<ValueCorrectionPage> {
   final _dateParser = CorrectionFormDateParser();
   _Inputs? _calculatedInputs;
 
+  static const _textFields = [
+    ValueCorrectionField.initialDate,
+    ValueCorrectionField.finalDate,
+    ValueCorrectionField.percentage,
+    ValueCorrectionField.value,
+  ];
+
+  /// Os campos de texto são da tela: cada edição vai para o
+  /// [ValueCorrectionFormCubit], e o texto que o estado trouxer (troca de
+  /// índice, limpar, desfazer) volta para o campo em [_syncControllers].
+  late final Map<ValueCorrectionField, TextEditingController> _controllers;
+
+  @override
+  void initState() {
+    super.initState();
+    final form = context.read<ValueCorrectionFormCubit>();
+    _controllers = {
+      for (final field in _textFields)
+        field: TextEditingController(text: form.state.textOf(field)),
+    };
+    for (final MapEntry(key: field, value: controller)
+        in _controllers.entries) {
+      controller.addListener(() => form.changed(field, controller.text));
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _syncControllers(BuildContext context, ValueCorrectionFormState state) {
+    for (final MapEntry(key: field, value: controller)
+        in _controllers.entries) {
+      final text = state.textOf(field);
+      if (controller.text != text) controller.text = text;
+    }
+  }
+
   ValueCorrectionFormCubit get _form =>
       BlocProvider.of<ValueCorrectionFormCubit>(context);
 
   ValueCorrectionCubit get _calculation =>
       BlocProvider.of<ValueCorrectionCubit>(context);
 
-  _Inputs get _inputs => (
-    index: _form.state.index,
-    initial: _form.initialDate.text,
-    end: _form.finalDate.text,
-    percentage: _form.percentage.text,
-    value: _form.value.text,
-  );
+  _Inputs get _inputs {
+    final state = _form.state;
+    return (
+      index: state.index,
+      initial: state.initialDate,
+      end: state.finalDate,
+      percentage: state.percentage,
+      value: state.value,
+    );
+  }
 
   void _calculate() {
-    final index = _form.state.index;
-    if (!_form.state.canCalculate || index == null) return;
+    final state = _form.state;
+    final index = state.index;
+    if (!state.canCalculate || index == null) return;
     FocusScope.of(context).unfocus();
     _calculatedInputs = _inputs;
     unawaited(
       _calculation.calculate(
         index: index,
-        initialDate: _form.initialDate.text,
-        finalDate: _form.finalDate.text,
-        percentage: _form.percentage.text,
-        value: _form.value.text,
+        initialDate: state.initialDate,
+        finalDate: state.finalDate,
+        percentage: state.percentage,
+        value: state.value,
       ),
     );
   }
@@ -107,10 +153,10 @@ class _ValueCorrectionPageState extends State<ValueCorrectionPage> {
       onUndo: () {
         _form
           ..setIndex(snapshot.index ?? CorrectionIndex.ipca)
-          ..initialDate.text = snapshot.initial
-          ..finalDate.text = snapshot.end
-          ..percentage.text = snapshot.percentage
-          ..value.text = snapshot.value;
+          ..changed(ValueCorrectionField.initialDate, snapshot.initial)
+          ..changed(ValueCorrectionField.finalDate, snapshot.end)
+          ..changed(ValueCorrectionField.percentage, snapshot.percentage)
+          ..changed(ValueCorrectionField.value, snapshot.value);
         if (hadResult) _calculate();
       },
     );
@@ -133,10 +179,10 @@ class _ValueCorrectionPageState extends State<ValueCorrectionPage> {
 
   String _supportText(CorrectionIndex index) {
     final initial = _dateParser.parse(
-      _form.initialDate.text,
+      _form.state.initialDate,
       index.granularity,
     );
-    final end = _dateParser.parse(_form.finalDate.text, index.granularity);
+    final end = _dateParser.parse(_form.state.finalDate, index.granularity);
     if (initial == null ||
         end == null ||
         initial.isAfter(end) ||
@@ -151,7 +197,8 @@ class _ValueCorrectionPageState extends State<ValueCorrectionPage> {
   Widget build(BuildContext context) {
     return CalculatorScope(
       kind: CalculatorKind.correction,
-      child: BlocBuilder<ValueCorrectionFormCubit, ValueCorrectionFormState>(
+      child: BlocConsumer<ValueCorrectionFormCubit, ValueCorrectionFormState>(
+        listener: _syncControllers,
         builder: (context, formState) =>
             BlocBuilder<ValueCorrectionCubit, ValueCorrectionState>(
               builder: (context, calculation) =>
@@ -178,8 +225,8 @@ class _ValueCorrectionPageState extends State<ValueCorrectionPage> {
         : null;
     final offline = error == ServerErrorMessages.connectionError.message;
 
-    final initialOut = _isBeforeSeries(_form.initialDate.text, index);
-    final endOut = _isBeforeSeries(_form.finalDate.text, index);
+    final initialOut = _isBeforeSeries(formState.initialDate, index);
+    final endOut = _isBeforeSeries(formState.finalDate, index);
     final outOfRange = initialOut || endOut;
     final otherWarning =
         !outOfRange && formState.warningBannerMessage.isNotEmpty
@@ -202,7 +249,7 @@ class _ValueCorrectionPageState extends State<ValueCorrectionPage> {
       return FieldRow(
         key: ValueKey(field),
         label: label,
-        controller: _form.controllerFor(field),
+        controller: _controllers[field]!,
         hint: dateHint,
         keyboardType: TextInputType.number,
         inputFormatters: [dateFormatter],
@@ -268,7 +315,8 @@ class _ValueCorrectionPageState extends State<ValueCorrectionPage> {
                             label: 'Percentual',
                             unit: '% do CDI',
                             hint: '100,00',
-                            controller: _form.percentage,
+                            controller:
+                                _controllers[ValueCorrectionField.percentage]!,
                             inputFormatters: [DecimalInputFormatter.percent()],
                             state:
                                 formState.fieldErrors[ValueCorrectionField
@@ -285,7 +333,7 @@ class _ValueCorrectionPageState extends State<ValueCorrectionPage> {
                           prefix: 'R\$',
                           secondLine: 'opcional',
                           hint: '0,00',
-                          controller: _form.value,
+                          controller: _controllers[ValueCorrectionField.value]!,
                           inputFormatters: [DecimalInputFormatter.money()],
                         ),
                       ],
@@ -302,11 +350,16 @@ class _ValueCorrectionPageState extends State<ValueCorrectionPage> {
                       actionLabel: 'Usar ${index.availableFromInputLabel}',
                       onAction: () {
                         if (initialOut) {
-                          _form.initialDate.text =
-                              index.availableFromInputLabel;
+                          _form.changed(
+                            ValueCorrectionField.initialDate,
+                            index.availableFromInputLabel,
+                          );
                         }
                         if (endOut) {
-                          _form.finalDate.text = index.availableFromInputLabel;
+                          _form.changed(
+                            ValueCorrectionField.finalDate,
+                            index.availableFromInputLabel,
+                          );
                         }
                       },
                     )

@@ -17,6 +17,7 @@ import 'package:real_calc/core/widgets/result_details/result_summary.dart';
 import '../../domain/entities/financial_calculation.dart';
 import '../../domain/enum/financial_calculation_target.dart';
 import '../cubit/forms/financing_form_cubit.dart';
+import '../cubit/forms/financing_form_state.dart';
 import '../utils/share_texts.dart';
 
 class CalculatorFieldConfig {
@@ -48,7 +49,7 @@ typedef StatementBuilder =
       FinancialCalculationTarget? calculatedField,
     });
 
-class CalculatorFormView extends StatelessWidget {
+class CalculatorFormView extends StatefulWidget {
   final CalculatorKind kind;
   final String title;
   final List<CalculatorFieldConfig> fields;
@@ -75,28 +76,73 @@ class CalculatorFormView extends StatelessWidget {
   });
 
   @override
+  State<CalculatorFormView> createState() => _CalculatorFormViewState();
+}
+
+/// Dono dos `TextEditingController`: repassa cada edição ao
+/// [FinancingFormCubit] e copia para os campos o texto que o estado trouxer
+/// (resultado do cálculo, limpar, desfazer).
+class _CalculatorFormViewState extends State<CalculatorFormView> {
+  late final FinancingFormCubit _formCubit;
+  late final Map<FinancialCalculationTarget, TextEditingController>
+  _controllers;
+
+  @override
+  void initState() {
+    super.initState();
+    _formCubit = context.read<FinancingFormCubit>();
+    _controllers = {
+      for (final field in FinancialCalculationTarget.values)
+        field: TextEditingController(text: _formCubit.state.textOf(field)),
+    };
+    for (final MapEntry(key: field, value: controller)
+        in _controllers.entries) {
+      controller.addListener(() => _formCubit.changed(field, controller.text));
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _syncControllers(BuildContext context, FinancingFormState state) {
+    for (final MapEntry(key: field, value: controller)
+        in _controllers.entries) {
+      final text = state.textOf(field);
+      if (controller.text != text) controller.text = text;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return BlocListener<FinancingFormCubit, FinancingFormState>(
+      listener: _syncControllers,
+      child: _buildView(context),
+    );
+  }
+
+  Widget _buildView(BuildContext context) {
     final formCubit = context.watch<FinancingFormCubit>();
     final formState = formCubit.state;
 
-    final emptyFields = {
-      for (final field in FinancialCalculationTarget.values)
-        if (formCubit.controllerFor(field).text.trim().isEmpty) field,
-    };
+    final emptyFields = formState.emptyFields;
     final calculatedField = formState.calculatedField;
-    final values = formCubit.financing;
+    final values = formState.financing;
     final filled =
         FinancialCalculationTarget.values.length - emptyFields.length;
 
     void calculate() {
-      if (formCubit.state.canCalculate) onCalculate(formCubit.financing);
+      if (formCubit.state.canCalculate) {
+        widget.onCalculate(formCubit.state.financing);
+      }
     }
 
     void clear() {
-      final snapshot = {
-        for (final field in FinancialCalculationTarget.values)
-          field: formCubit.controllerFor(field).text,
-      };
+      final snapshot = formCubit.state.texts;
       final previouslyCalculated = formCubit.state.calculatedField;
       FocusScope.of(context).unfocus();
       formCubit.clear();
@@ -104,9 +150,7 @@ class CalculatorFormView extends StatelessWidget {
         context,
         onUndo: () {
           for (final MapEntry(key: field, value: text) in snapshot.entries) {
-            if (field != previouslyCalculated) {
-              formCubit.controllerFor(field).text = text;
-            }
+            if (field != previouslyCalculated) formCubit.changed(field, text);
           }
           if (previouslyCalculated != null) calculate();
         },
@@ -117,13 +161,13 @@ class CalculatorFormView extends StatelessWidget {
       body: Column(
         children: [
           CalculatorBand(
-            title: title,
-            statement: statement(
+            title: widget.title,
+            statement: widget.statement(
               emptyFields: emptyFields,
               values: values,
               calculatedField: calculatedField,
             ),
-            onHelp: () => showHelpSheet(context, kind),
+            onHelp: () => showHelpSheet(context, widget.kind),
             onClear: clear,
           ),
           Expanded(
@@ -139,11 +183,11 @@ class CalculatorFormView extends StatelessWidget {
                 children: [
                   FieldList(
                     children: [
-                      for (final field in fields)
+                      for (final field in widget.fields)
                         FieldRow(
                           key: ValueKey(field.target),
                           label: field.label,
-                          controller: formCubit.controllerFor(field.target),
+                          controller: _controllers[field.target]!,
                           state: formState.stateOf(field.target),
                           prefix: field.prefix,
                           unit: field.unit,
@@ -155,12 +199,12 @@ class CalculatorFormView extends StatelessWidget {
                         ),
                     ],
                   ),
-                  if (errorMessage != null)
+                  if (widget.errorMessage != null)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.md),
                       child: FormNotice(
                         title: 'Não foi possível calcular',
-                        message: errorMessage!,
+                        message: widget.errorMessage!,
                         isError: true,
                       ),
                     )
@@ -169,11 +213,11 @@ class CalculatorFormView extends StatelessWidget {
                       padding: const EdgeInsets.only(top: AppSpacing.md),
                       child: FormNotice(
                         title: 'Faltam dados para calcular',
-                        message: missingMessage(emptyFields),
+                        message: widget.missingMessage(emptyFields),
                       ),
                     ),
                   if (calculatedField != null)
-                    ResultDetails(summary: summary(values)),
+                    ResultDetails(summary: widget.summary(values)),
                 ],
               ),
             ),
@@ -183,8 +227,8 @@ class CalculatorFormView extends StatelessWidget {
             onPrimary: formState.canCalculate ? calculate : null,
             onShare: calculatedField == null
                 ? null
-                : (origin) => sharer.share(
-                    shareText(values, calculatedField),
+                : (origin) => widget.sharer.share(
+                    widget.shareText(values, calculatedField),
                     origin: origin,
                   ),
           ),

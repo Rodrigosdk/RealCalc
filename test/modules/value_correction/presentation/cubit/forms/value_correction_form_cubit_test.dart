@@ -44,8 +44,8 @@ void main() {
     final nextMonthText =
         '${nextMonth.month.toString().padLeft(2, '0')}/${nextMonth.year}';
 
-    cubit.initialDate.text = nextMonthText;
-    cubit.finalDate.text = nextMonthText;
+    cubit.changed(ValueCorrectionField.initialDate, nextMonthText);
+    cubit.changed(ValueCorrectionField.finalDate, nextMonthText);
 
     expect(
       cubit.state.fieldErrors[ValueCorrectionField.initialDate],
@@ -61,8 +61,8 @@ void main() {
     'a data mínima acompanha a disponibilidade e a granularidade do índice',
     () {
       cubit.setIndex(CorrectionIndex.ipcaE);
-      cubit.initialDate.text = '12/1991';
-      cubit.finalDate.text = '01/1992';
+      cubit.changed(ValueCorrectionField.initialDate, '12/1991');
+      cubit.changed(ValueCorrectionField.finalDate, '01/1992');
 
       expect(cubit.state.fieldErrors[ValueCorrectionField.initialDate], isNull);
       expect(
@@ -72,8 +72,8 @@ void main() {
       expect(cubit.state.canCalculate, isFalse);
 
       cubit.setIndex(CorrectionIndex.igpM);
-      cubit.initialDate.text = '01/2015';
-      cubit.finalDate.text = '12/2020';
+      cubit.changed(ValueCorrectionField.initialDate, '01/2015');
+      cubit.changed(ValueCorrectionField.finalDate, '12/2020');
 
       expect(cubit.state.fieldErrors[ValueCorrectionField.initialDate], isNull);
       expect(cubit.state.warningBannerMessage, isEmpty);
@@ -83,13 +83,13 @@ void main() {
 
   test('o período aceita exatamente dez anos e rejeita qualquer extensão', () {
     cubit.setIndex(CorrectionIndex.ipca);
-    cubit.initialDate.text = '01/2010';
-    cubit.finalDate.text = '01/2020';
+    cubit.changed(ValueCorrectionField.initialDate, '01/2010');
+    cubit.changed(ValueCorrectionField.finalDate, '01/2020');
 
     expect(cubit.state.fieldErrors[ValueCorrectionField.finalDate], isNull);
     expect(cubit.state.canCalculate, isTrue);
 
-    cubit.finalDate.text = '02/2020';
+    cubit.changed(ValueCorrectionField.finalDate, '02/2020');
 
     expect(cubit.state.fieldErrors[ValueCorrectionField.finalDate], isNull);
     expect(
@@ -103,8 +103,8 @@ void main() {
     'a mensagem fica no campo que foi editado por último quando a ordem das datas fica inválida',
     () {
       cubit.setIndex(CorrectionIndex.ipca);
-      cubit.initialDate.text = '12/2025';
-      cubit.finalDate.text = '01/2025';
+      cubit.changed(ValueCorrectionField.initialDate, '12/2025');
+      cubit.changed(ValueCorrectionField.finalDate, '01/2025');
 
       expect(cubit.state.fieldErrors[ValueCorrectionField.initialDate], isNull);
       expect(
@@ -118,15 +118,15 @@ void main() {
     'a mensagem de ordem inválida some quando o campo corrigido fica válido novamente',
     () {
       cubit.setIndex(CorrectionIndex.ipca);
-      cubit.initialDate.text = '12/2025';
-      cubit.finalDate.text = '01/2025';
+      cubit.changed(ValueCorrectionField.initialDate, '12/2025');
+      cubit.changed(ValueCorrectionField.finalDate, '01/2025');
 
       expect(
         cubit.state.fieldErrors[ValueCorrectionField.finalDate],
         'A data final deve ser posterior ou igual à data inicial.',
       );
 
-      cubit.finalDate.text = '12/2025';
+      cubit.changed(ValueCorrectionField.finalDate, '12/2025');
 
       expect(cubit.state.fieldErrors[ValueCorrectionField.initialDate], isNull);
       expect(cubit.state.fieldErrors[ValueCorrectionField.finalDate], isNull);
@@ -135,32 +135,62 @@ void main() {
 
   test('clear limpa tudo', () {
     cubit.setIndex(CorrectionIndex.cdi);
-    cubit.initialDate.text = '01/01/2024';
-    cubit.finalDate.text = '31/01/2024';
-    cubit.percentage.text = '100';
-    cubit.value.text = '123,45';
+    cubit.changed(ValueCorrectionField.initialDate, '01/01/2024');
+    cubit.changed(ValueCorrectionField.finalDate, '31/01/2024');
+    cubit.changed(ValueCorrectionField.percentage, '100');
+    cubit.changed(ValueCorrectionField.value, '123,45');
 
     cubit.clear();
 
     expect(cubit.state.index, isNull);
-    expect(cubit.initialDate.text, isEmpty);
-    expect(cubit.finalDate.text, isEmpty);
-    expect(cubit.percentage.text, isEmpty);
-    expect(cubit.value.text, isEmpty);
+    expect(cubit.state.initialDate, isEmpty);
+    expect(cubit.state.finalDate, isEmpty);
+    expect(cubit.state.percentage, isEmpty);
+    expect(cubit.state.value, isEmpty);
     expect(cubit.state.canCalculate, isFalse);
   });
 
   test('apagar uma data inválida limpa a mensagem de erro', () {
     cubit.setIndex(CorrectionIndex.ipca);
-    cubit.initialDate.text = '99/2024';
+    cubit.changed(ValueCorrectionField.initialDate, '99/2024');
 
     expect(
       cubit.state.fieldErrors[ValueCorrectionField.initialDate],
       isNotNull,
     );
 
-    cubit.initialDate.clear();
+    cubit.changed(ValueCorrectionField.initialDate, '');
 
     expect(cubit.state.fieldErrors[ValueCorrectionField.initialDate], isNull);
+  });
+
+  test('trocar para um índice diário converte as datas e põe 100% no CDI', () {
+    cubit.setIndex(CorrectionIndex.ipca);
+    cubit.changed(ValueCorrectionField.initialDate, '02/2024');
+    cubit.changed(ValueCorrectionField.finalDate, '03/2024');
+
+    cubit.setIndex(CorrectionIndex.cdi);
+
+    expect(cubit.state.initialDate, '01/02/2024');
+    expect(cubit.state.finalDate, '01/03/2024');
+    expect(cubit.state.percentage, '100');
+
+    cubit.setIndex(CorrectionIndex.ipca);
+
+    expect(cubit.state.initialDate, '02/2024');
+    expect(cubit.state.percentage, isEmpty);
+  });
+
+  test('texto igual ao do estado não emite nada', () async {
+    cubit.setIndex(CorrectionIndex.ipca);
+    cubit.changed(ValueCorrectionField.value, '10,00');
+    final states = <ValueCorrectionFormState>[];
+    final subscription = cubit.stream.listen(states.add);
+
+    cubit.changed(ValueCorrectionField.value, '10,00');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(states, isEmpty);
+    await subscription.cancel();
   });
 }

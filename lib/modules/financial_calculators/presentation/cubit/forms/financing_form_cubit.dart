@@ -1,162 +1,84 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:real_calc/core/utils/decimal_input_formatter.dart';
+import 'package:real_calc/core/utils/br_number_format.dart';
+
+import '../../../../../core/widgets/types/input_field_state.dart';
 import '../../../domain/entities/financial_calculation.dart';
 import '../../../domain/enum/financial_calculation_target.dart';
-import '../../../../../core/widgets/types/input_field_state.dart';
 import 'financing_form_state.dart';
 
+/// Estado do formulário das calculadoras financeiras. Os
+/// `TextEditingController` ficam na tela, que repassa cada edição para o
+/// [changed] e copia para os campos o texto que o estado trouxer.
 class FinancingFormCubit extends Cubit<FinancingFormState> {
-  final initialValue = TextEditingController();
-  final months = TextEditingController();
-  final rate = TextEditingController();
-  final finalValue = TextEditingController();
-
-  bool _suppressRecompute = false;
-
-  FinancingFormCubit() : super(FinancingFormState.initial()) {
-    for (final controller in _controllers) {
-      controller.addListener(_onControllerChanged);
-    }
-  }
-
-  List<TextEditingController> get _controllers => [
-    initialValue,
-    months,
-    rate,
-    finalValue,
-  ];
-
-  TextEditingController controllerFor(FinancialCalculationTarget field) =>
-      switch (field) {
-        FinancialCalculationTarget.initialValue => initialValue,
-        FinancialCalculationTarget.periods => months,
-        FinancialCalculationTarget.interestRate => rate,
-        FinancialCalculationTarget.finalValue => finalValue,
-      };
-
-  bool _isEmpty(FinancialCalculationTarget field) =>
-      controllerFor(field).text.trim().isEmpty;
-
-  double _parseFormattedDouble(String text) {
-    final cleaned = text.replaceAll('.', '').replaceAll(',', '.');
-    return double.tryParse(cleaned) ?? 0;
-  }
+  FinancingFormCubit() : super(FinancingFormState.initial());
 
   /// Snapshot atual dos campos, pra mandar pro FinancingCubit calcular.
-  FinancialCalculation get financing => FinancialCalculation(
-    initialValue: _parseFormattedDouble(initialValue.text),
-    periods: int.tryParse(months.text) ?? 0,
-    rate: _parseFormattedDouble(rate.text),
-    finalValue: _parseFormattedDouble(finalValue.text),
-  );
+  FinancialCalculation get financing => state.financing;
 
-  void _onControllerChanged() {
-    if (_suppressRecompute) return;
-    _recompute(clearCalculatedField: true);
+  /// A pessoa editou um campo: o destaque de "calculado" deixa de valer.
+  /// Texto igual ao do estado (a tela copiando o estado para o campo) não
+  /// muda nada.
+  void changed(FinancialCalculationTarget field, String text) {
+    if (state.textOf(field) == text) return;
+    _emit({...state.texts, field: text}, calculatedField: null);
   }
 
-  void _recompute({
-    FinancialCalculationTarget? calculatedFieldOverride,
-    bool clearCalculatedField = false,
-  }) {
-    final calculatedField = clearCalculatedField
-        ? null
-        : calculatedFieldOverride ?? state.calculatedField;
-    final emptyCount = FinancialCalculationTarget.values.where(_isEmpty).length;
-
-    final fieldStates = <FinancialCalculationTarget, InputFieldState>{
-      for (final field in FinancialCalculationTarget.values)
-        field: _stateFor(field, calculatedField, emptyCount),
-    };
-
-    emit(
-      FinancingFormState(
-        calculatedField: calculatedField,
-        fieldStates: fieldStates,
-        canCalculate: emptyCount == 1,
-      ),
-    );
-  }
-
-  InputFieldState _stateFor(
-    FinancialCalculationTarget field,
-    FinancialCalculationTarget? calculatedField,
-    int emptyCount,
-  ) {
-    if (!_isEmpty(field)) {
-      return field == calculatedField
-          ? InputFieldState.calculated
-          : InputFieldState.neutral;
-    }
-    if (emptyCount != 1) {
-      return InputFieldState.neutral;
-    }
-
-    return InputFieldState.unknown;
-  }
-
-  void _setFormattedValue(
-    TextEditingController controller,
-    double value, {
-    int fractionDigits = 2,
-  }) {
-    if (value <= 0) {
-      controller.value = TextEditingValue.empty;
-      return;
-    }
-    final formatter = DecimalInputFormatter();
-    final parts = value.toStringAsFixed(fractionDigits).split('.');
-    var decimals = parts[1].replaceFirst(RegExp(r'0+$'), '');
-    while (decimals.length < 2) {
-      decimals += '0';
-    }
-    controller.value = formatter.formatEditUpdate(
-      TextEditingValue.empty,
-      TextEditingValue(text: '${parts[0]},$decimals'),
-    );
-  }
-
-  /// Chamado quando o FinancingCubit termina de calcular com sucesso —
-  /// preenche o campo resolvido e marca ele como "calculated". Os 4 sets
-  /// de texto são feitos com o recompute suprimido, pra emitir um único
-  /// estado no final em vez de 4 emissões intermediárias.
+  /// Chamado quando o FinancingCubit termina de calcular com sucesso:
+  /// preenche os campos com o resultado e marca o resolvido como
+  /// "calculated", num único estado.
   void applyResult(
     FinancialCalculation result,
     FinancialCalculationTarget calculatedField,
   ) {
-    _suppressRecompute = true;
-    _setFormattedValue(initialValue, result.initialValue);
-    months.text = result.periods > 0 ? result.periods.toString() : '';
-    _setFormattedValue(rate, result.rate);
-    _setFormattedValue(finalValue, result.finalValue);
-    _suppressRecompute = false;
-
-    _recompute(calculatedFieldOverride: calculatedField);
+    _emit({
+      FinancialCalculationTarget.initialValue: _decimal(result.initialValue),
+      FinancialCalculationTarget.periods: result.periods > 0
+          ? result.periods.toString()
+          : '',
+      FinancialCalculationTarget.interestRate: _decimal(result.rate),
+      FinancialCalculationTarget.finalValue: _decimal(result.finalValue),
+    }, calculatedField: calculatedField);
   }
 
-  /// Chamado quando o FinancingCubit emite erro — o destaque de "calculado"
+  /// Chamado quando o FinancingCubit emite erro: o destaque de "calculado"
   /// não faz mais sentido depois de um erro novo.
   void invalidateCalculatedField() {
-    _recompute(clearCalculatedField: true);
+    _emit(state.texts, calculatedField: null);
   }
 
-  void clear() {
-    _suppressRecompute = true;
-    for (final controller in _controllers) {
-      controller.clear();
-    }
-    _suppressRecompute = false;
+  void clear() => _emit(const {}, calculatedField: null);
 
-    _recompute(clearCalculatedField: true);
-  }
+  String _decimal(double value) => value > 0 ? formatDecimalInput(value) : '';
 
-  @override
-  Future<void> close() {
-    for (final controller in _controllers) {
-      controller.removeListener(_onControllerChanged);
-      controller.dispose();
+  void _emit(
+    Map<FinancialCalculationTarget, String> texts, {
+    required FinancialCalculationTarget? calculatedField,
+  }) {
+    bool isEmpty(FinancialCalculationTarget field) =>
+        (texts[field] ?? '').trim().isEmpty;
+    final emptyCount = FinancialCalculationTarget.values.where(isEmpty).length;
+
+    InputFieldState stateFor(FinancialCalculationTarget field) {
+      if (!isEmpty(field)) {
+        return field == calculatedField
+            ? InputFieldState.calculated
+            : InputFieldState.neutral;
+      }
+      return emptyCount == 1
+          ? InputFieldState.unknown
+          : InputFieldState.neutral;
     }
-    return super.close();
+
+    emit(
+      FinancingFormState(
+        calculatedField: calculatedField,
+        fieldStates: {
+          for (final field in FinancialCalculationTarget.values)
+            field: stateFor(field),
+        },
+        canCalculate: emptyCount == 1,
+        texts: Map.unmodifiable(texts),
+      ),
+    );
   }
 }

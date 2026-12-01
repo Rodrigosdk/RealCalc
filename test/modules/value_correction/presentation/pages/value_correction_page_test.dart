@@ -156,10 +156,11 @@ void main() {
   Finder row(ValueCorrectionField field) => find.byKey(ValueKey(field));
 
   Future<void> fillExample(WidgetTester tester, {bool withValue = true}) async {
-    formCubit.initialDate.text = '12/2001';
-    formCubit.finalDate.text = '12/2003';
-    if (withValue) formCubit.value.text = '5.555,55';
-    await tester.pump();
+    formCubit.changed(ValueCorrectionField.initialDate, '12/2001');
+    formCubit.changed(ValueCorrectionField.finalDate, '12/2003');
+    if (withValue) formCubit.changed(ValueCorrectionField.value, '5.555,55');
+    // O estado chega à tela pelo stream do cubit, no frame seguinte.
+    await tester.pumpAndSettle();
   }
 
   Future<void> correct(WidgetTester tester) async {
@@ -168,6 +169,40 @@ void main() {
   }
 
   group('ValueCorrectionPage', () {
+    testWidgets('o campo mostra o texto que o estado trouxer', (tester) async {
+      await pump(tester);
+      await fillExample(tester);
+
+      formCubit.setIndex(CorrectionIndex.cdi);
+      await tester.pumpAndSettle();
+
+      TextField field(ValueCorrectionField key) => tester.widget<TextField>(
+        find.descendant(of: row(key), matching: find.byType(TextField)),
+      );
+      expect(
+        field(ValueCorrectionField.initialDate).controller!.text,
+        '01/12/2001',
+      );
+      expect(field(ValueCorrectionField.percentage).controller!.text, '100');
+    });
+
+    testWidgets('digitar no campo atualiza o estado do formulário', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await tester.enterText(
+        find.descendant(
+          of: row(ValueCorrectionField.initialDate),
+          matching: find.byType(TextField),
+        ),
+        '122001',
+      );
+      await tester.pump();
+
+      expect(formCubit.state.initialDate, '12/2001');
+    });
+
     testWidgets('monta faixa, campos e barra de ações', (tester) async {
       await pump(tester);
 
@@ -232,8 +267,8 @@ void main() {
       await correct(tester);
       expect(find.byType(ResultDetails), findsOneWidget);
 
-      formCubit.finalDate.text = '11/2003';
-      await tester.pump();
+      formCubit.changed(ValueCorrectionField.finalDate, '11/2003');
+      await tester.pumpAndSettle();
 
       expect(inBand('o seu dinheiro?'), findsOneWidget);
       expect(find.byType(ResultDetails), findsNothing);
@@ -272,8 +307,8 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      formCubit.initialDate.text = '12/1979';
-      formCubit.finalDate.text = '12/1981';
+      formCubit.changed(ValueCorrectionField.initialDate, '12/1979');
+      formCubit.changed(ValueCorrectionField.finalDate, '12/1981');
       await tester.pump();
 
       expect(
@@ -294,7 +329,7 @@ void main() {
       await tester.tap(find.text('Usar 01/1980'));
       await tester.pump();
 
-      expect(formCubit.initialDate.text, '01/1980');
+      expect(formCubit.state.initialDate, '01/1980');
       expect(find.text('Data fora do período'), findsNothing);
     });
 
@@ -365,12 +400,12 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel(CalculatorBand.clearLabel));
       await tester.pumpAndSettle();
-      expect(formCubit.value.text, isEmpty);
+      expect(formCubit.state.value, isEmpty);
       expect(find.byType(ResultDetails), findsNothing);
 
       await tester.tap(find.text('Desfazer'));
       await tester.pumpAndSettle();
-      expect(formCubit.value.text, '5.555,55');
+      expect(formCubit.state.value, '5.555,55');
       expect(inBand('6.877,50'), findsOneWidget);
     });
 
@@ -383,11 +418,11 @@ void main() {
       );
       await tester.enterText(value, '99999999999999');
       await tester.pump();
-      expect(formCubit.value.text, '999.999.999.999,99');
+      expect(formCubit.state.value, '999.999.999.999,99');
 
       await tester.enterText(value, '999999999999999');
       await tester.pump();
-      expect(formCubit.value.text, '999.999.999.999,99');
+      expect(formCubit.state.value, '999.999.999.999,99');
     });
 
     testWidgets('valores perto do limite cabem em 360dp com fonte em 130%', (
@@ -405,9 +440,9 @@ void main() {
         ),
       );
       await pump(tester, size: const Size(360, 700), textScale: 1.3);
-      formCubit.initialDate.text = '12/2001';
-      formCubit.finalDate.text = '12/2003';
-      formCubit.value.text = '999.999.999.999,99';
+      formCubit.changed(ValueCorrectionField.initialDate, '12/2001');
+      formCubit.changed(ValueCorrectionField.finalDate, '12/2003');
+      formCubit.changed(ValueCorrectionField.value, '999.999.999.999,99');
       await tester.pump();
       await correct(tester);
 

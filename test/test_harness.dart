@@ -1,7 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter/material.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:real_calc/modules/financial_calculators/domain/enum/financial_calculation_target.dart';
 import 'package:real_calc/modules/financial_calculators/presentation/cubit/financing/financing_cubit.dart';
 import 'package:real_calc/modules/financial_calculators/presentation/cubit/forms/financing_form_state.dart';
 import 'package:real_calc/modules/financial_calculators/presentation/cubit/future_value/future_value_cubit.dart';
@@ -20,21 +18,7 @@ class TestHarness {
   final financingFormCubit = MockFinancingFormCubit();
   final regularDepositsCubit = MockRegularDepositsCubit();
 
-  late final Map<FinancialCalculationTarget, TextEditingController>
-  formControllers;
-
   void setUpDefaults() {
-    formControllers = {
-      for (final target in FinancialCalculationTarget.values)
-        target: TextEditingController(),
-    };
-
-    when(() => financingFormCubit.controllerFor(any())).thenAnswer(
-      (invocation) =>
-          formControllers[invocation.positionalArguments.first
-              as FinancialCalculationTarget]!,
-    );
-
     // ADICIONE whenListen para todos os cubits que emitem estado
     whenListen(
       regularDepositsCubit,
@@ -75,13 +59,6 @@ class TestHarness {
       const Stream<String>.empty(),
       initialState: 'Bom dia',
     );
-  }
-
-  /// Descarta os controllers criados para não vazar entre testes.
-  void dispose() {
-    for (final controller in formControllers.values) {
-      controller.dispose();
-    }
   }
 
   AppModuleTest buildModule() => AppModuleTest(
