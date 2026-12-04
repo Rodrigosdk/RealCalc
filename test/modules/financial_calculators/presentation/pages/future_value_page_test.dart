@@ -127,7 +127,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(inBand('2.774,95'), findsOneWidget);
-      expect(formCubit.finalValue.text, '2.774,95');
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.finalValue),
+        '2.774,95',
+      );
       expect(find.text('Do valor futuro'), findsOneWidget);
       expect(find.textContaining('219,40'), findsNWidgets(2));
       expect(find.text('4,03% a.a.'), findsOneWidget);
@@ -163,7 +166,10 @@ void main() {
       expect(find.text('Não foi possível calcular'), findsOneWidget);
       expect(find.textContaining('passa de R\$ 1 trilhão'), findsOneWidget);
       expect(find.byType(ResultDetails), findsNothing);
-      expect(formCubit.finalValue.text, isEmpty);
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.finalValue),
+        isEmpty,
+      );
     });
 
     testWidgets('com menos de três campos, mostra o aviso', (tester) async {

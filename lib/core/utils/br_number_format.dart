@@ -22,3 +22,8 @@ String formatPercent(double percent) => '${_decimal.format(percent)}%';
 /// (1 + i)¹² − 1.
 double annualEquivalentRate(double monthlyPercent) =>
     (pow(1 + monthlyPercent / 100, 12) - 1) * 100;
+
+/// Número no formato dos campos decimais, "2.500,00", com duas casas e sem
+/// símbolo, igual ao que o `DecimalInputFormatter` mostra enquanto se digita.
+String formatDecimalInput(double value) =>
+    _decimal.format(toCents(value) / 100);

@@ -17,6 +17,12 @@ class ValueCorrectionFormState {
   final String warningBannerMessage;
   final Map<ValueCorrectionField, String?> fieldErrors;
 
+  /// Texto de cada campo, como aparece na tela.
+  final String initialDate;
+  final String finalDate;
+  final String percentage;
+  final String value;
+
   const ValueCorrectionFormState({
     required this.index,
     required this.dateGranularity,
@@ -24,6 +30,10 @@ class ValueCorrectionFormState {
     required this.canCalculate,
     required this.warningBannerMessage,
     required this.fieldErrors,
+    this.initialDate = '',
+    this.finalDate = '',
+    this.percentage = '',
+    this.value = '',
   });
 
   factory ValueCorrectionFormState.initial() {
@@ -50,6 +60,10 @@ class ValueCorrectionFormState {
     bool? canCalculate,
     String? warningBannerMessage,
     Map<ValueCorrectionField, String?>? fieldErrors,
+    String? initialDate,
+    String? finalDate,
+    String? percentage,
+    String? value,
   }) {
     return ValueCorrectionFormState(
       index: index ?? this.index,
@@ -58,6 +72,21 @@ class ValueCorrectionFormState {
       canCalculate: canCalculate ?? this.canCalculate,
       warningBannerMessage: warningBannerMessage ?? this.warningBannerMessage,
       fieldErrors: fieldErrors ?? this.fieldErrors,
+      initialDate: initialDate ?? this.initialDate,
+      finalDate: finalDate ?? this.finalDate,
+      percentage: percentage ?? this.percentage,
+      value: value ?? this.value,
     );
   }
+
+  /// Texto do campo. O índice não é um campo de texto.
+  String textOf(ValueCorrectionField field) => switch (field) {
+    ValueCorrectionField.initialDate => initialDate,
+    ValueCorrectionField.finalDate => finalDate,
+    ValueCorrectionField.percentage => percentage,
+    ValueCorrectionField.value => value,
+    ValueCorrectionField.selectedIndex => throw UnsupportedError(
+      'O índice não é um campo de texto.',
+    ),
+  };
 }

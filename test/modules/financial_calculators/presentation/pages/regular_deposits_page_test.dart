@@ -125,7 +125,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(inBand('5.310,78'), findsOneWidget);
-      expect(formCubit.finalValue.text, '5.310,78');
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.finalValue),
+        '5.310,78',
+      );
       expect(find.text('Do valor final'), findsOneWidget);
       expect(find.textContaining('4.800,00'), findsOneWidget);
       expect(find.textContaining('510,78'), findsNWidgets(2));
