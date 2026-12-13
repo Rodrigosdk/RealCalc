@@ -72,23 +72,24 @@ class CalculateValueCorrection implements ICalculateValueCorrection {
     required double percentage,
     required CorrectionCalculationData calculationData,
   }) {
-    return switch (type) {
-      SeriesKind.monthlyVariation => _rateCalculator.calculateMonthlyVariation(
-        calculationData.filteredSeries,
-      ),
-      SeriesKind.periodRate => _rateCalculator.calculatePeriodRate(
+    final calculations = {
+      SeriesKind.monthlyVariation: () => _rateCalculator
+          .calculateMonthlyVariation(calculationData.filteredSeries),
+      SeriesKind.periodRate: () => _rateCalculator.calculatePeriodRate(
         calculationData.calculationSeries,
       ),
-      SeriesKind.dailyRate => _rateCalculator.calculateDailyRate(
+      SeriesKind.dailyRate: () => _rateCalculator.calculateDailyRate(
         calculationData.filteredSeries,
         percentage,
       ),
-      SeriesKind.simpleMonthlyRate =>
-        _rateCalculator.calculateSimpleMonthlyRate(
-          calculationData.filteredSeries,
-          taxaLegalAccumulatedRate: calculationData.taxaLegalAccumulatedRate,
-        ),
+      SeriesKind.simpleMonthlyRate: () =>
+          _rateCalculator.calculateSimpleMonthlyRate(
+            calculationData.filteredSeries,
+            taxaLegalAccumulatedRate: calculationData.taxaLegalAccumulatedRate,
+          ),
     };
+
+    return calculations[type]!();
   }
 
   double? _calculateAdjustedValue(double? originalValue, double factor) =>

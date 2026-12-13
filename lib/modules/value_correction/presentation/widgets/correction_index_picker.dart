@@ -17,11 +17,15 @@ const correctionIndexAllLabel = 'Todos';
 const correctionIndexNoResults = 'Nenhum índice encontrado';
 
 extension CorrectionGroupLabel on CorrectionGroup {
-  String get label => switch (this) {
-    CorrectionGroup.inflation => 'Inflação',
-    CorrectionGroup.interest => 'Juros',
-    CorrectionGroup.savings => 'Poupança',
-  };
+  String get label {
+    const labels = {
+      CorrectionGroup.inflation: 'Inflação',
+      CorrectionGroup.interest: 'Juros',
+      CorrectionGroup.savings: 'Poupança',
+    };
+
+    return labels[this]!;
+  }
 }
 
 Future<void> showCorrectionIndexPicker(

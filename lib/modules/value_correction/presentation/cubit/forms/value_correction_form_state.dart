@@ -80,13 +80,16 @@ class ValueCorrectionFormState {
   }
 
   /// Texto do campo. O índice não é um campo de texto.
-  String textOf(ValueCorrectionField field) => switch (field) {
-    ValueCorrectionField.initialDate => initialDate,
-    ValueCorrectionField.finalDate => finalDate,
-    ValueCorrectionField.percentage => percentage,
-    ValueCorrectionField.value => value,
-    ValueCorrectionField.selectedIndex => throw UnsupportedError(
-      'O índice não é um campo de texto.',
-    ),
-  };
+  String textOf(ValueCorrectionField field) {
+    final texts = {
+      ValueCorrectionField.initialDate: () => initialDate,
+      ValueCorrectionField.finalDate: () => finalDate,
+      ValueCorrectionField.percentage: () => percentage,
+      ValueCorrectionField.value: () => value,
+      ValueCorrectionField.selectedIndex: () =>
+          throw UnsupportedError('O índice não é um campo de texto.'),
+    };
+
+    return texts[field]!();
+  }
 }
