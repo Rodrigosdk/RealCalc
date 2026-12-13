@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:real_calc/core/errors/failures.dart';
-import 'package:real_calc/core/errors/messages.dart';
 import 'package:real_calc/core/seed_works/result.dart';
 
 import '../../domain/entities/financial_calculation.dart';
@@ -9,80 +8,69 @@ import '../../domain/validation/calculation_limits.dart';
 import '../../domain/validation/solving.dart';
 import '../../domain/enum/financial_calculation_target.dart';
 import '../../domain/validation/compound_interest_validator.dart';
+import 'calculate_future_value_verify.dart';
 import 'i_calculate_future_value.dart';
 
 class CalculateFutureValue implements ICalculateFutureValue {
+  final _verify = const CalculateFutureValueVerify();
+
   @override
-  Result<Failure, FinancialCalculation> calculate(
-    FinancialCalculation params,
-  ) => _calculate(params).fold(
-    (failure) => FailureResult<Failure, FinancialCalculation>(failure),
-    (result) => ensureWithinLimits(
-      result,
-      calculated: detectCompoundInterestTarget(params).getOrNull(),
-    ),
-  );
+  Result<Failure, FinancialCalculation> calculate(FinancialCalculation params) {
+    return _calculate(params).flatMap(
+      (result) => ensureWithinLimits(
+        result,
+        calculated: detectCompoundInterestTarget(params).getOrNull(),
+      ),
+    );
+  }
 
   Result<Failure, FinancialCalculation> _calculate(
     FinancialCalculation params,
   ) {
-    return detectCompoundInterestTarget(params).fold(
-      (failure) => FailureResult<Failure, FinancialCalculation>(failure),
-      (target) {
-        switch (target) {
-          case FinancialCalculationTarget.finalValue:
-            return _calculateFinalValue(
-              params,
-            ).map((value) => params.copyWith(finalValue: value));
+    final calculations = {
+      FinancialCalculationTarget.finalValue: _calculateFinalValue,
+      FinancialCalculationTarget.interestRate: _calculateRate,
+      FinancialCalculationTarget.periods: _calculatePeriods,
+      FinancialCalculationTarget.initialValue: _calculateInitialValue,
+    };
 
-          case FinancialCalculationTarget.interestRate:
-            return _calculateRate(
-              params,
-            ).map((value) => params.copyWith(rate: value));
-
-          case FinancialCalculationTarget.periods:
-            return _calculatePeriods(
-              params,
-            ).map((value) => params.copyWith(periods: value));
-
-          case FinancialCalculationTarget.initialValue:
-            return _calculateInitialValue(
-              params,
-            ).map((value) => params.copyWith(initialValue: value));
-        }
-      },
-    );
+    return detectCompoundInterestTarget(
+      params,
+    ).flatMap((target) => calculations[target]!(params));
   }
 
-  Result<Failure, double> _calculateFinalValue(FinancialCalculation params) {
-    final result =
+  Result<Failure, FinancialCalculation> _calculateFinalValue(
+    FinancialCalculation params,
+  ) {
+    final calc =
         params.initialValue *
         pow(1 + params.rate / 100, params.periods).toDouble();
 
-    return SuccessResult<Failure, double>(result);
+    final parse = params.copyWith(finalValue: calc);
+
+    return SuccessResult<Failure, FinancialCalculation>(parse);
   }
 
-  Result<Failure, double> _calculateRate(FinancialCalculation params) {
-    if (params.finalValue <= params.initialValue) {
-      return FailureResult<Failure, double>(
-        const ValidationFailure(
-          message: [FutureValueValidationMessage.finalNotAboveInitial],
-        ),
-      );
-    }
+  Result<Failure, FinancialCalculation> _calculateRate(
+    FinancialCalculation params,
+  ) {
+    return _verify.verifyRate(params).flatMap((params) {
+      final calc =
+          (pow(
+                params.finalValue / params.initialValue,
+                1 / params.periods,
+              ).toDouble() -
+              1) *
+          100;
+      final parse = params.copyWith(rate: calc);
 
-    final result =
-        (pow(
-              params.finalValue / params.initialValue,
-              1 / params.periods,
-            ).toDouble() -
-            1) *
-        100;
-
-    return SuccessResult<Failure, double>(result);
+      return SuccessResult<Failure, FinancialCalculation>(parse);
+    });
   }
 
-  Result<Failure, int> _calculatePeriods(FinancialCalculation params) {
+  Result<Failure, FinancialCalculation> _calculatePeriods(
+    FinancialCalculation params,
+  ) {
     final growth = log(1 + params.rate / 100);
     double periodsFor(double value) =>
         log(value / params.initialValue) / growth;
@@ -90,23 +78,21 @@ class CalculateFutureValue implements ICalculateFutureValue {
     return periodsFromMoney(
       value: params.finalValue,
       periodsFor: periodsFor,
-    ).fold(
-      (failure) => FailureResult<Failure, int>(failure),
-      (periods) => periods < 1
-          ? FailureResult<Failure, int>(
-              const ValidationFailure(
-                message: [FutureValueValidationMessage.finalNotAboveInitial],
-              ),
-            )
-          : SuccessResult<Failure, int>(periods),
+    ).flatMap(
+      (periods) =>
+          _verify.verifyCalculatedPeriods(params.copyWith(periods: periods)),
     );
   }
 
-  Result<Failure, double> _calculateInitialValue(FinancialCalculation params) {
-    final result =
+  Result<Failure, FinancialCalculation> _calculateInitialValue(
+    FinancialCalculation params,
+  ) {
+    final calc =
         params.finalValue /
         pow(1 + params.rate / 100, params.periods).toDouble();
 
-    return SuccessResult<Failure, double>(result);
+    final parse = params.copyWith(initialValue: calc);
+
+    return SuccessResult<Failure, FinancialCalculation>(parse);
   }
 }

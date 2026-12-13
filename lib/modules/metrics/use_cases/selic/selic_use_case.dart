@@ -90,10 +90,7 @@ class SelicUseCase implements ISelicUseCase {
   Future<Result<ErrorMessages, Metric>> getSelicRate() async {
     final result = await _selicRepository.getSelicRate();
 
-    return result.fold(
-      (error) => FailureResult<ErrorMessages, Metric>(error),
-      _mapToMetric,
-    );
+    return result.flatMap(_mapToMetric);
   }
 
   @override
@@ -114,10 +111,7 @@ class SelicUseCase implements ISelicUseCase {
       dataFinal: dataFinal,
     );
 
-    return result.fold(
-      (error) => FailureResult<ErrorMessages, Metric>(error),
-      _mapToMetric,
-    );
+    return result.flatMap(_mapToMetric);
   }
 
   /// Ignora pontos sem data ou valor válidos, como o parser do SGS da Correção.
