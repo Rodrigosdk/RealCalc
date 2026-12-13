@@ -5,13 +5,16 @@ import '../../domain/entities/financial_calculation.dart';
 import '../../domain/enum/financial_calculation_target.dart';
 import 'calculator_statement.dart';
 
-String futureValueFieldName(FinancialCalculationTarget field) =>
-    switch (field) {
-      FinancialCalculationTarget.initialValue => 'o valor aplicado',
-      FinancialCalculationTarget.periods => 'o prazo',
-      FinancialCalculationTarget.interestRate => 'a taxa de juros',
-      FinancialCalculationTarget.finalValue => 'o valor futuro',
-    };
+String futureValueFieldName(FinancialCalculationTarget field) {
+  const names = {
+    FinancialCalculationTarget.initialValue: 'o valor aplicado',
+    FinancialCalculationTarget.periods: 'o prazo',
+    FinancialCalculationTarget.interestRate: 'a taxa de juros',
+    FinancialCalculationTarget.finalValue: 'o valor futuro',
+  };
+
+  return names[field]!;
+}
 
 BandStatement futureValueStatement({
   required Set<FinancialCalculationTarget> emptyFields,
@@ -27,29 +30,31 @@ BandStatement futureValueStatement({
   final yieldCents = toCents(values.finalValue) - toCents(values.initialValue);
   final yieldText = '${formatCents(yieldCents)} de rendimento';
 
-  return switch (calculatedField) {
-    FinancialCalculationTarget.finalValue => BandStatement(
+  final statements = {
+    FinancialCalculationTarget.finalValue: () => BandStatement(
       kicker: 'Aplicando $applied hoje, você terá',
       value: moneyValue(values.finalValue),
       isMoney: true,
       sub: 'em ${months(values.periods)}, com $yieldText',
     ),
-    FinancialCalculationTarget.initialValue => BandStatement(
+    FinancialCalculationTarget.initialValue: () => BandStatement(
       kicker: 'Para ter $future, aplique hoje',
       value: moneyValue(values.initialValue),
       isMoney: true,
       sub: 'por ${months(values.periods)}',
     ),
-    FinancialCalculationTarget.periods => BandStatement(
+    FinancialCalculationTarget.periods: () => BandStatement(
       kicker: '$applied viram $future em',
       value: months(values.periods),
       sub: 'com $yieldText',
     ),
-    FinancialCalculationTarget.interestRate => rateStatement(
+    FinancialCalculationTarget.interestRate: () => rateStatement(
       values.rate,
       kicker: 'Para isso, o dinheiro precisa render',
     ),
   };
+
+  return statements[calculatedField]!();
 }
 
 String futureValueMissingFieldsMessage(Set<FinancialCalculationTarget> empty) =>

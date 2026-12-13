@@ -18,20 +18,20 @@ List<(String, String)> _fieldLines(
   FinancialCalculation values,
   FinancialCalculationTarget calculatedField,
   Map<FinancialCalculationTarget, String> labels,
-) => [
-  for (final field in calculatorFieldOrder)
-    if (field != calculatedField)
-      (
-        labels[field]!,
-        switch (field) {
-          FinancialCalculationTarget.initialValue => money(values.initialValue),
-          FinancialCalculationTarget.periods => months(values.periods),
-          FinancialCalculationTarget.interestRate =>
-            '${formatPercent(values.rate)} ao mês',
-          FinancialCalculationTarget.finalValue => money(values.finalValue),
-        },
-      ),
-];
+) {
+  final texts = {
+    FinancialCalculationTarget.initialValue: money(values.initialValue),
+    FinancialCalculationTarget.periods: months(values.periods),
+    FinancialCalculationTarget.interestRate:
+        '${formatPercent(values.rate)} ao mês',
+    FinancialCalculationTarget.finalValue: money(values.finalValue),
+  };
+
+  return [
+    for (final field in calculatorFieldOrder)
+      if (field != calculatedField) (labels[field]!, texts[field]!),
+  ];
+}
 
 String financingShareText(
   FinancialCalculation values,

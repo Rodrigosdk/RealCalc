@@ -4,12 +4,16 @@ import '../../domain/entities/financial_calculation.dart';
 import '../../domain/enum/financial_calculation_target.dart';
 import 'calculator_statement.dart';
 
-String financingFieldName(FinancialCalculationTarget field) => switch (field) {
-  FinancialCalculationTarget.initialValue => 'o valor financiado',
-  FinancialCalculationTarget.periods => 'o prazo',
-  FinancialCalculationTarget.interestRate => 'a taxa de juros',
-  FinancialCalculationTarget.finalValue => 'a prestação',
-};
+String financingFieldName(FinancialCalculationTarget field) {
+  const names = {
+    FinancialCalculationTarget.initialValue: 'o valor financiado',
+    FinancialCalculationTarget.periods: 'o prazo',
+    FinancialCalculationTarget.interestRate: 'a taxa de juros',
+    FinancialCalculationTarget.finalValue: 'a prestação',
+  };
+
+  return names[field]!;
+}
 
 BandStatement financingStatement({
   required Set<FinancialCalculationTarget> emptyFields,
@@ -23,8 +27,8 @@ BandStatement financingStatement({
   final installment = money(values.finalValue);
   final periods = values.periods;
 
-  return switch (calculatedField) {
-    FinancialCalculationTarget.finalValue => BandStatement(
+  final statements = {
+    FinancialCalculationTarget.finalValue: () => BandStatement(
       kicker: 'Sua prestação vai ser',
       value: moneyValue(values.finalValue),
       isMoney: true,
@@ -32,7 +36,7 @@ BandStatement financingStatement({
           ? '1 parcela, pela Tabela Price'
           : '$periods parcelas iguais, pela Tabela Price',
     ),
-    FinancialCalculationTarget.initialValue => BandStatement(
+    FinancialCalculationTarget.initialValue: () => BandStatement(
       kicker: 'Você pode financiar',
       value: moneyValue(values.initialValue),
       isMoney: true,
@@ -40,16 +44,16 @@ BandStatement financingStatement({
           ? 'em 1 parcela de $installment'
           : 'em $periods parcelas de $installment',
     ),
-    FinancialCalculationTarget.periods => BandStatement(
+    FinancialCalculationTarget.periods: () => BandStatement(
       kicker: 'Você quita em',
       value: months(periods),
       sub: 'com parcelas de $installment',
     ),
-    FinancialCalculationTarget.interestRate => rateStatement(
-      values.rate,
-      kicker: 'A taxa de juros é de',
-    ),
+    FinancialCalculationTarget.interestRate: () =>
+        rateStatement(values.rate, kicker: 'A taxa de juros é de'),
   };
+
+  return statements[calculatedField]!();
 }
 
 String financingMissingFieldsMessage(Set<FinancialCalculationTarget> empty) =>
