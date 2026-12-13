@@ -162,8 +162,8 @@ class _MetricView extends StatelessWidget {
         SizedBox(
           height: SelicBand.chartHeight,
           width: double.infinity,
-          child: switch (chart) {
-            _ChartState.ready => Semantics(
+          child: <_ChartState, Widget Function()>{
+            _ChartState.ready: () => Semantics(
               image: true,
               label:
                   'Gráfico da Selic nos últimos ${period.label}, '
@@ -176,20 +176,20 @@ class _MetricView extends StatelessWidget {
                 ),
               ),
             ),
-            _ChartState.loading => DecoratedBox(
+            _ChartState.loading: () => DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
-            _ChartState.unavailable => Align(
+            _ChartState.unavailable: () => Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 'Gráfico de ${period.label} indisponível sem conexão.',
                 style: AppTextStyles.caption.copyWith(color: soft),
               ),
             ),
-          },
+          }[chart]!(),
         ),
         const SizedBox(height: AppSpacing.md),
         if (offline)

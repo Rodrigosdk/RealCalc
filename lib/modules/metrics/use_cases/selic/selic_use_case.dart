@@ -30,13 +30,15 @@ class SelicUseCase implements ISelicUseCase {
   @override
   Future<Result<ErrorMessages, Metric>> getSelic(SelicPeriod period) async {
     final now = _now();
-    final result = switch (period) {
-      SelicPeriod.months12 => await getSelicRate(),
-      SelicPeriod.years5 => await getSelicRateByPeriod(
+    final requests = {
+      SelicPeriod.months12: getSelicRate,
+      SelicPeriod.years5: () => getSelicRateByPeriod(
         dataInicial: DateTime(now.year - 5, now.month, now.day),
         dataFinal: now,
       ),
     };
+
+    final result = await requests[period]!();
 
     return result.fold(
       (error) async {
