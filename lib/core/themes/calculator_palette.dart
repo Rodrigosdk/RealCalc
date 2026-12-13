@@ -18,28 +18,30 @@ class CalculatorPalette {
     Brightness brightness = Brightness.light,
   }) {
     final isDark = brightness == Brightness.dark;
-    return switch (kind) {
-      CalculatorKind.financing => CalculatorPalette(
+    final palettes = {
+      CalculatorKind.financing: () => CalculatorPalette(
         solid: const Color(0xFF364FC7),
         onSolid: Colors.white,
         text: Color(isDark ? 0xFF91A7FF : 0xFF364FC7),
       ),
-      CalculatorKind.deposits => CalculatorPalette(
+      CalculatorKind.deposits: () => CalculatorPalette(
         solid: const Color(0xFF087F5B),
         onSolid: Colors.white,
         text: Color(isDark ? 0xFF63E6BE : 0xFF0A6E50),
       ),
-      CalculatorKind.futureValue => CalculatorPalette(
+      CalculatorKind.futureValue: () => CalculatorPalette(
         solid: const Color(0xFF6741D9),
         onSolid: Colors.white,
         text: Color(isDark ? 0xFFB197FC : 0xFF6741D9),
       ),
-      CalculatorKind.correction => CalculatorPalette(
+      CalculatorKind.correction: () => CalculatorPalette(
         solid: const Color(0xFFB85300),
         onSolid: Colors.white,
         text: Color(isDark ? 0xFFFFA94D : 0xFFA04600),
       ),
     };
+
+    return palettes[kind]!();
   }
 
   @override
