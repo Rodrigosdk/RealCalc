@@ -227,6 +227,90 @@ void main() {
       },
     );
 
+    test(
+      'três janelas com pontos repetidos nas bordas trazem cada data uma vez',
+      () async {
+        when(() => network.get<List<dynamic>>(any())).thenAnswer((
+          invocation,
+        ) async {
+          final url = invocation.positionalArguments.first as String;
+
+          if (url.contains('dataInicial=01/01/2014&dataFinal=01/01/2024')) {
+            return SuccessResult<ErrorMessages, List<dynamic>>([
+              {'data': '01/01/2014', 'valor': '1.40'},
+              {'data': '01/01/2024', 'valor': '2.40'},
+            ]);
+          }
+
+          // Repete a borda da janela anterior e a da seguinte.
+          if (url.contains('dataInicial=02/01/2024') && url.contains('2034')) {
+            return SuccessResult<ErrorMessages, List<dynamic>>([
+              {'data': '01/01/2024', 'valor': '2.40'},
+              {'data': '02/01/2024', 'valor': '3.40'},
+              {'data': '02/01/2034', 'valor': '4.40'},
+              {'data': '03/01/2034', 'valor': '5.40'},
+            ]);
+          }
+
+          if (url.contains('dataInicial=03/01/2034') && url.contains('2035')) {
+            return SuccessResult<ErrorMessages, List<dynamic>>([
+              {'data': '02/01/2034', 'valor': '4.40'},
+              {'data': '03/01/2034', 'valor': '5.40'},
+              {'data': '15/01/2035', 'valor': '6.40'},
+            ]);
+          }
+
+          return SuccessResult<ErrorMessages, List<dynamic>>([]);
+        });
+
+        final result = await repository.getSeries(
+          index: CorrectionIndex.selic,
+          start: DateTime(2014, 1, 1),
+          end: DateTime(2035, 1, 15),
+        );
+
+        expect(result.isSuccess, isTrue);
+        expect(result.getOrNull(), [
+          SeriesPoint(date: DateTime(2014, 1, 1), value: 1.40),
+          SeriesPoint(date: DateTime(2024, 1, 1), value: 2.40),
+          SeriesPoint(date: DateTime(2024, 1, 2), value: 3.40),
+          SeriesPoint(date: DateTime(2034, 1, 2), value: 4.40),
+          SeriesPoint(date: DateTime(2034, 1, 3), value: 5.40),
+          SeriesPoint(date: DateTime(2035, 1, 15), value: 6.40),
+        ]);
+        verify(() => network.get<List<dynamic>>(any())).called(3);
+      },
+    );
+
+    test(
+      'série em janelas que termina antes do mês final solicitado dá erro',
+      () async {
+        when(() => network.get<List<dynamic>>(any())).thenAnswer((
+          invocation,
+        ) async {
+          final url = invocation.positionalArguments.first as String;
+          if (url.contains('dataInicial=01/01/2014&dataFinal=01/01/2024')) {
+            return SuccessResult<ErrorMessages, List<dynamic>>([
+              {'data': '01/01/2014', 'valor': '1.40'},
+              {'data': '01/01/2024', 'valor': '2.40'},
+            ]);
+          }
+          return SuccessResult<ErrorMessages, List<dynamic>>([
+            {'data': '15/11/2034', 'valor': '3.40'},
+          ]);
+        });
+
+        final result = await repository.getSeries(
+          index: CorrectionIndex.selic,
+          start: DateTime(2014, 1, 1),
+          end: DateTime(2035, 1, 15),
+        );
+
+        expect(result.isError, isTrue);
+        expect(result.getErrorOrNull()!.message, contains('11/2034'));
+      },
+    );
+
     test('deve reaproveitar resultado em cache para a mesma janela', () async {
       when(() => network.get<List<dynamic>>(any())).thenAnswer(
         (_) async => SuccessResult<ErrorMessages, List<dynamic>>([
