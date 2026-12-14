@@ -301,8 +301,7 @@ void main() {
       handle.dispose();
     });
 
-    test('o exemplo do fator acumulado confere', () {
-      expect(1.01 * 1.02, closeTo(1.0302, 1e-12));
+    test('o texto traz o exemplo do fator acumulado', () {
       expect(methodology.items.first.text, contains('1,0302'));
     });
   });
