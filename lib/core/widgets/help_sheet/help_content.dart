@@ -24,12 +24,16 @@ class HelpContent {
     required this.formula,
   });
 
-  static HelpContent of(CalculatorKind kind) => switch (kind) {
-    CalculatorKind.financing => financing,
-    CalculatorKind.deposits => deposits,
-    CalculatorKind.futureValue => futureValue,
-    CalculatorKind.correction => correction,
-  };
+  static HelpContent of(CalculatorKind kind) {
+    const contents = {
+      CalculatorKind.financing: financing,
+      CalculatorKind.deposits: deposits,
+      CalculatorKind.futureValue: futureValue,
+      CalculatorKind.correction: correction,
+    };
+
+    return contents[kind]!;
+  }
 
   static const _rate = HelpField(
     'Taxa de juros',

@@ -1,22 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:real_calc/core/widgets/result_details/result_summary.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/period.dart';
 import 'package:real_calc/modules/value_correction/domain/entities/value_correction.dart';
 import 'package:real_calc/modules/value_correction/presentation/utils/correction_result_summary.dart';
+
+import '../../../../common_test_utilities/entities/value_correction_builder.dart';
 
 ValueCorrection correctionOf({
   double? original = 1000,
   double? adjusted = 1234.5678,
   double factor = 1.2345678,
-}) => ValueCorrection(
-  index: 433,
-  period: Period(initial: DateTime(2022), end: DateTime(2025)),
-  percentage: 100,
-  originalValue: original,
-  factor: factor,
-  adjustedValue: adjusted,
-  variation: (factor - 1) * 100,
-);
+}) {
+  return ValueCorrectionBuilder.build(
+    initial: DateTime(2022),
+    end: DateTime(2025),
+    originalValue: original,
+    factor: factor,
+    adjustedValue: adjusted,
+    variation: (factor - 1) * 100,
+  );
+}
 
 void main() {
   group('correctionResultSummary', () {

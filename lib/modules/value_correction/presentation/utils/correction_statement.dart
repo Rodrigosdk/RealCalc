@@ -10,27 +10,38 @@ final _money = NumberFormat('#,##0.00', 'pt_BR');
 final _factor = NumberFormat('#,##0.0000000', 'pt_BR');
 
 extension CorrectionIndexText on CorrectionIndex {
-  bool get _isFeminine => switch (this) {
-    CorrectionIndex.selic ||
-    CorrectionIndex.tr ||
-    CorrectionIndex.poupancaNova ||
-    CorrectionIndex.poupancaVelha ||
-    CorrectionIndex.taxaLegal => true,
-    _ => false,
-  };
+  bool get _isFeminine {
+    return switch (this) {
+      CorrectionIndex.selic ||
+      CorrectionIndex.tr ||
+      CorrectionIndex.poupancaNova ||
+      CorrectionIndex.poupancaVelha ||
+      CorrectionIndex.taxaLegal => true,
+      _ => false,
+    };
+  }
 
-  String get article => _isFeminine ? 'A' : 'O';
+  String get article {
+    return _isFeminine ? 'A' : 'O';
+  }
 
-  String get by => _isFeminine ? 'pela' : 'pelo';
+  String get by {
+    return _isFeminine ? 'pela' : 'pelo';
+  }
 
-  String get availabilitySentence =>
-      '$article $label tem dados a partir de $availableFromInputLabel.';
+  String get availabilitySentence {
+    return '$article $label tem dados a partir de $availableFromInputLabel.';
+  }
 
-  String get sinceSentence =>
-      '$article $label tem dados desde $availableFromInputLabel.';
+  String get sinceSentence {
+    return '$article $label tem dados desde $availableFromInputLabel.';
+  }
 
   String formatDate(DateTime date) {
-    String two(int value) => value.toString().padLeft(2, '0');
+    String two(int value) {
+      return value.toString().padLeft(2, '0');
+    }
+
     final monthYear = '${two(date.month)}/${date.year}';
     return granularity == DateGranularity.month
         ? monthYear
@@ -38,18 +49,21 @@ extension CorrectionIndexText on CorrectionIndex {
   }
 }
 
-CorrectionIndex correctionIndexOf(ValueCorrection result) =>
-    CorrectionIndex.values.firstWhere(
-      (index) => index.sgsCode == result.index,
-      orElse: () => CorrectionIndex.ipca,
-    );
+CorrectionIndex correctionIndexOf(ValueCorrection result) {
+  return CorrectionIndex.values.firstWhere(
+    (index) => index.sgsCode == result.index,
+    orElse: () => CorrectionIndex.ipca,
+  );
+}
 
 String formatVariation(double percent) {
   final sign = percent >= 0 ? '+' : '';
   return '$sign${formatPercent(percent)}';
 }
 
-String formatFactor(double factor) => _factor.format(factor);
+String formatFactor(double factor) {
+  return _factor.format(factor);
+}
 
 String correctionDuration(
   CorrectionIndex index,

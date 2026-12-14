@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:real_calc/core/widgets/app_icon.dart';
 
-import '../../../app_icon_finder.dart';
+import '../../../common_test_utilities/app_icon_finder.dart';
 import 'package:real_calc/core/themes/app_colors.dart';
 import 'package:real_calc/core/themes/app_theme.dart';
 import 'package:real_calc/core/themes/calculator_palette.dart';
@@ -64,8 +64,9 @@ void main() {
     return ((container.decoration! as BoxDecoration).border! as Border).bottom;
   }
 
-  TextStyle valueStyle(WidgetTester tester) =>
-      tester.widget<EditableText>(find.byType(EditableText)).style;
+  TextStyle valueStyle(WidgetTester tester) {
+    return tester.widget<EditableText>(find.byType(EditableText)).style;
+  }
 
   group('FieldRow', () {
     testWidgets('neutro: rótulo, segunda linha e linha hairline', (

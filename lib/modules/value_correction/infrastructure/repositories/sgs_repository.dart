@@ -76,13 +76,7 @@ class SgsRepository implements ICorrectionSeriesRepository {
       _buildUrl(index, start, end),
     );
 
-    return response.fold(
-      (error) => FailureResult<ErrorMessages, List<SeriesPoint>>(error),
-      (data) {
-        final points = _parsePoints(data);
-        return SuccessResult<ErrorMessages, List<SeriesPoint>>(points);
-      },
-    );
+    return response.map(_parsePoints);
   }
 
   Future<Result<ErrorMessages, List<SeriesPoint>>> _getSeriesInDailyWindows({
@@ -91,6 +85,7 @@ class SgsRepository implements ICorrectionSeriesRepository {
     required DateTime end,
   }) async {
     final mergedPoints = <SeriesPoint>[];
+    final seen = <(String, DateTime?)>{};
     DateTime cursor = DateTime(start.year, start.month, start.day);
 
     while (!cursor.isAfter(end)) {
@@ -110,14 +105,9 @@ class SgsRepository implements ICorrectionSeriesRepository {
 
       final points = windowResult.getOrNull() ?? const <SeriesPoint>[];
       for (final point in points) {
-        if (mergedPoints.any(
-          (candidate) =>
-              _sameDate(candidate.date, point.date) &&
-              candidate.periodEnd == point.periodEnd,
-        )) {
-          continue;
+        if (seen.add((_formatDate(point.date), point.periodEnd))) {
+          mergedPoints.add(point);
         }
-        mergedPoints.add(point);
       }
 
       if (windowEnd == end) break;
@@ -126,13 +116,7 @@ class SgsRepository implements ICorrectionSeriesRepository {
 
     mergedPoints.sort((a, b) => a.date.compareTo(b.date));
 
-    if (index.kind == SeriesKind.dailyRate) {
-      final validationError = _validateLastAvailableMonth(mergedPoints, end);
-      if (validationError != null) {
-        return FailureResult<ErrorMessages, List<SeriesPoint>>(validationError);
-      }
-    }
-
+    // O último mês disponível é validado uma vez só, no getSeries.
     return SuccessResult<ErrorMessages, List<SeriesPoint>>(mergedPoints);
   }
 
@@ -205,12 +189,6 @@ class SgsRepository implements ICorrectionSeriesRepository {
     }
 
     return maxWindowEnd;
-  }
-
-  bool _sameDate(DateTime left, DateTime right) {
-    return left.year == right.year &&
-        left.month == right.month &&
-        left.day == right.day;
   }
 
   String _cacheKey(CorrectionIndex index, DateTime start, DateTime end) {

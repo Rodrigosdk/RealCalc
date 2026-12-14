@@ -32,7 +32,7 @@ void main() {
       InputFieldState.calculated,
     );
 
-    cubit.rate.clear();
+    cubit.changed(FinancialCalculationTarget.interestRate, '');
 
     expect(cubit.state.calculatedField, isNull);
     expect(
@@ -56,7 +56,57 @@ void main() {
       FinancialCalculationTarget.interestRate,
     );
 
-    expect(cubit.rate.text, '2,00');
+    expect(cubit.state.textOf(FinancialCalculationTarget.interestRate), '2,00');
     expect(cubit.financing.rate, 2);
+  });
+
+  test('texto igual ao do estado não apaga o destaque do calculado', () {
+    cubit.applyResult(
+      FinancialCalculation(
+        initialValue: 2500,
+        periods: 12,
+        rate: 2,
+        finalValue: 236.40,
+      ),
+      FinancialCalculationTarget.finalValue,
+    );
+
+    cubit.changed(FinancialCalculationTarget.finalValue, '236,40');
+
+    expect(cubit.state.calculatedField, FinancialCalculationTarget.finalValue);
+  });
+
+  test('guarda o texto de cada campo e libera o cálculo com um vazio', () {
+    cubit
+      ..changed(FinancialCalculationTarget.initialValue, '2.500,00')
+      ..changed(FinancialCalculationTarget.periods, '12')
+      ..changed(FinancialCalculationTarget.interestRate, '2,00');
+
+    expect(cubit.state.canCalculate, isTrue);
+    expect(cubit.state.emptyFields, {FinancialCalculationTarget.finalValue});
+    expect(
+      cubit.state.stateOf(FinancialCalculationTarget.finalValue),
+      InputFieldState.unknown,
+    );
+    expect(cubit.financing.initialValue, 2500);
+    expect(cubit.financing.periods, 12);
+  });
+
+  test('clear apaga os textos e o destaque', () {
+    cubit.applyResult(
+      FinancialCalculation(
+        initialValue: 2500,
+        periods: 12,
+        rate: 2,
+        finalValue: 236.40,
+      ),
+      FinancialCalculationTarget.finalValue,
+    );
+
+    cubit.clear();
+
+    expect(cubit.state.emptyFields, FinancialCalculationTarget.values.toSet());
+    expect(cubit.state.calculatedField, isNull);
+    expect(cubit.state.canCalculate, isFalse);
   });
 }

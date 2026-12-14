@@ -14,17 +14,21 @@ class BandStatement {
     this.sub,
   });
 
-  String get semanticsLabel =>
-      [?kicker, isMoney ? 'R\$ $value' : value, ?sub].join(' ');
+  String get semanticsLabel {
+    return [?kicker, isMoney ? 'R\$ $value' : value, ?sub].join(' ');
+  }
 
   @override
-  bool operator ==(Object other) =>
-      other is BandStatement &&
-      other.kicker == kicker &&
-      other.value == value &&
-      other.isMoney == isMoney &&
-      other.sub == sub;
+  bool operator ==(Object other) {
+    return other is BandStatement &&
+        other.kicker == kicker &&
+        other.value == value &&
+        other.isMoney == isMoney &&
+        other.sub == sub;
+  }
 
   @override
-  int get hashCode => Object.hash(kicker, value, isMoney, sub);
+  int get hashCode {
+    return Object.hash(kicker, value, isMoney, sub);
+  }
 }

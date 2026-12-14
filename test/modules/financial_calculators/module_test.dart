@@ -2,6 +2,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:real_calc/modules/financial_calculators/module.dart';
 import 'package:real_calc/modules/financial_calculators/presentation/cubit/financing/financing_cubit.dart';
+import 'package:real_calc/modules/financial_calculators/presentation/cubit/forms/financing_form_cubit.dart';
 import 'package:real_calc/modules/financial_calculators/presentation/cubit/future_value/future_value_cubit.dart';
 import 'package:real_calc/modules/financial_calculators/presentation/cubit/regular_deposits/regular_deposits_cubit.dart';
 import 'package:real_calc/modules/financial_calculators/use_case/financing/i_calculate_financing.dart';
@@ -18,8 +19,11 @@ void main() {
       Modular.destroy();
     });
 
-    test('deve inicializar o módulo com sucesso', () {
-      expect(Modular.to, isNotNull);
+    test('deve resolver o FinancingFormCubit', () {
+      final cubit = Modular.get<FinancingFormCubit>();
+      addTearDown(cubit.close);
+
+      expect(cubit, isA<FinancingFormCubit>());
     });
 
     test('deve resolver o caso de uso de financiamento', () {

@@ -72,27 +72,31 @@ class CalculateValueCorrection implements ICalculateValueCorrection {
     required double percentage,
     required CorrectionCalculationData calculationData,
   }) {
-    return switch (type) {
-      SeriesKind.monthlyVariation => _rateCalculator.calculateMonthlyVariation(
-        calculationData.filteredSeries,
-      ),
-      SeriesKind.periodRate => _rateCalculator.calculatePeriodRate(
+    final calculations = {
+      SeriesKind.monthlyVariation: () => _rateCalculator
+          .calculateMonthlyVariation(calculationData.filteredSeries),
+      SeriesKind.periodRate: () => _rateCalculator.calculatePeriodRate(
         calculationData.calculationSeries,
       ),
-      SeriesKind.dailyRate => _rateCalculator.calculateDailyRate(
+      SeriesKind.dailyRate: () => _rateCalculator.calculateDailyRate(
         calculationData.filteredSeries,
         percentage,
       ),
-      SeriesKind.simpleMonthlyRate =>
-        _rateCalculator.calculateSimpleMonthlyRate(
-          calculationData.filteredSeries,
-          taxaLegalAccumulatedRate: calculationData.taxaLegalAccumulatedRate,
-        ),
+      SeriesKind.simpleMonthlyRate: () =>
+          _rateCalculator.calculateSimpleMonthlyRate(
+            calculationData.filteredSeries,
+            taxaLegalAccumulatedRate: calculationData.taxaLegalAccumulatedRate,
+          ),
     };
+
+    return calculations[type]!();
   }
 
-  double? _calculateAdjustedValue(double? originalValue, double factor) =>
-      originalValue == null ? null : originalValue * factor;
+  double? _calculateAdjustedValue(double? originalValue, double factor) {
+    return originalValue == null ? null : originalValue * factor;
+  }
 
-  double _calculateVariation(double factor) => (factor - 1) * 100;
+  double _calculateVariation(double factor) {
+    return (factor - 1) * 100;
+  }
 }

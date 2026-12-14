@@ -55,7 +55,9 @@ void main() {
     );
   }
 
-  Finder row(FinancialCalculationTarget field) => find.byKey(ValueKey(field));
+  Finder row(FinancialCalculationTarget field) {
+    return find.byKey(ValueKey(field));
+  }
 
   Future<void> type(
     WidgetTester tester,
@@ -75,10 +77,12 @@ void main() {
     await type(tester, FinancialCalculationTarget.interestRate, '033');
   }
 
-  Finder inBand(String text) => find.descendant(
-    of: find.byType(CalculatorBand),
-    matching: find.text(text),
-  );
+  Finder inBand(String text) {
+    return find.descendant(
+      of: find.byType(CalculatorBand),
+      matching: find.text(text),
+    );
+  }
 
   group('FutureValuePage', () {
     testWidgets('monta a tela na cor do Valor Futuro', (tester) async {
@@ -127,7 +131,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(inBand('2.774,95'), findsOneWidget);
-      expect(formCubit.finalValue.text, '2.774,95');
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.finalValue),
+        '2.774,95',
+      );
       expect(find.text('Do valor futuro'), findsOneWidget);
       expect(find.textContaining('219,40'), findsNWidgets(2));
       expect(find.text('4,03% a.a.'), findsOneWidget);
@@ -163,7 +170,10 @@ void main() {
       expect(find.text('Não foi possível calcular'), findsOneWidget);
       expect(find.textContaining('passa de R\$ 1 trilhão'), findsOneWidget);
       expect(find.byType(ResultDetails), findsNothing);
-      expect(formCubit.finalValue.text, isEmpty);
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.finalValue),
+        isEmpty,
+      );
     });
 
     testWidgets('com menos de três campos, mostra o aviso', (tester) async {

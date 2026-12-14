@@ -55,7 +55,9 @@ void main() {
     );
   }
 
-  Finder row(FinancialCalculationTarget field) => find.byKey(ValueKey(field));
+  Finder row(FinancialCalculationTarget field) {
+    return find.byKey(ValueKey(field));
+  }
 
   Future<void> type(
     WidgetTester tester,
@@ -75,10 +77,12 @@ void main() {
     await type(tester, FinancialCalculationTarget.interestRate, '080');
   }
 
-  Finder inBand(String text) => find.descendant(
-    of: find.byType(CalculatorBand),
-    matching: find.text(text),
-  );
+  Finder inBand(String text) {
+    return find.descendant(
+      of: find.byType(CalculatorBand),
+      matching: find.text(text),
+    );
+  }
 
   group('RegularDepositsPage', () {
     testWidgets('monta a tela na cor dos Depósitos', (tester) async {
@@ -125,7 +129,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(inBand('5.310,78'), findsOneWidget);
-      expect(formCubit.finalValue.text, '5.310,78');
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.finalValue),
+        '5.310,78',
+      );
       expect(find.text('Do valor final'), findsOneWidget);
       expect(find.textContaining('4.800,00'), findsOneWidget);
       expect(find.textContaining('510,78'), findsNWidgets(2));

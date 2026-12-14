@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/period.dart';
 import 'package:real_calc/modules/value_correction/domain/entities/value_correction.dart';
 import 'package:real_calc/modules/value_correction/domain/enum/correction_index.dart';
 import 'package:real_calc/modules/value_correction/domain/enum/date_granularity.dart';
 import 'package:real_calc/modules/value_correction/presentation/utils/value_correction_share_text.dart';
+
+import '../../../../common_test_utilities/entities/value_correction_builder.dart';
 
 void main() {
   setUpAll(() async {
@@ -12,7 +13,7 @@ void main() {
   });
 
   ValueCorrection result({
-    int index = 433,
+    CorrectionIndex index = CorrectionIndex.ipca,
     double percentage = 0,
     double? originalValue = 5000,
     double factor = 1.1434,
@@ -21,12 +22,10 @@ void main() {
     DateTime? initial,
     DateTime? end,
   }) {
-    return ValueCorrection(
+    return ValueCorrectionBuilder.build(
       index: index,
-      period: Period(
-        initial: initial ?? DateTime(2023, 1, 1),
-        end: end ?? DateTime(2025, 12, 1),
-      ),
+      initial: initial ?? DateTime(2023, 1, 1),
+      end: end ?? DateTime(2025, 12, 1),
       percentage: percentage,
       originalValue: originalValue,
       factor: factor,
@@ -69,7 +68,7 @@ void main() {
     expect(
       buildShareText(
         result(
-          index: CorrectionIndex.cdi.sgsCode,
+          index: CorrectionIndex.cdi,
           percentage: 80,
           initial: DateTime(2024, 1, 1),
           end: DateTime(2024, 1, 31),
@@ -109,7 +108,7 @@ void main() {
 
       final text = buildShareText(
         result(
-          index: index.sgsCode,
+          index: index,
           percentage: 80,
           originalValue: null,
           adjustedValue: null,

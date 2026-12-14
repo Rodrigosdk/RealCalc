@@ -133,12 +133,14 @@ class CorrectionIndexSeriesSelector implements ICorrectionIndexSeriesSelector {
     );
   }
 
-  bool _isSavings(int index) =>
-      index == CorrectionIndex.poupancaNova.sgsCode ||
-      index == CorrectionIndex.poupancaVelha.sgsCode;
+  bool _isSavings(int index) {
+    return index == CorrectionIndex.poupancaNova.sgsCode ||
+        index == CorrectionIndex.poupancaVelha.sgsCode;
+  }
 
-  bool _sameDate(DateTime left, DateTime right) =>
-      left.year == right.year &&
-      left.month == right.month &&
-      left.day == right.day;
+  bool _sameDate(DateTime left, DateTime right) {
+    return left.year == right.year &&
+        left.month == right.month &&
+        left.day == right.day;
+  }
 }

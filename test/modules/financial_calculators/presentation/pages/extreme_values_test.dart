@@ -72,10 +72,12 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
-  _Inputs without(FinancialCalculationTarget unknown, _Inputs all) => {
-    for (final entry in all.entries)
-      if (entry.key != unknown) entry.key: entry.value,
-  };
+  _Inputs without(FinancialCalculationTarget unknown, _Inputs all) {
+    return {
+      for (final entry in all.entries)
+        if (entry.key != unknown) entry.key: entry.value,
+    };
+  }
 
   const maxed = {
     FinancialCalculationTarget.initialValue: _maxMoney,

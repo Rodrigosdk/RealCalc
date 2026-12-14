@@ -99,10 +99,14 @@ class FieldRow extends StatefulWidget {
        onCalculate = null,
        scrollPadding = EdgeInsets.zero;
 
-  bool get isSelection => _onSelect != null;
+  bool get isSelection {
+    return _onSelect != null;
+  }
 
   @override
-  State<FieldRow> createState() => _FieldRowState();
+  State<FieldRow> createState() {
+    return _FieldRowState();
+  }
 }
 
 class _FieldRowState extends State<FieldRow> {
@@ -112,8 +116,9 @@ class _FieldRowState extends State<FieldRow> {
 
   FocusNode? _ownFocusNode;
 
-  FocusNode get _focusNode =>
-      widget.focusNode ?? (_ownFocusNode ??= FocusNode());
+  FocusNode get _focusNode {
+    return widget.focusNode ?? (_ownFocusNode ??= FocusNode());
+  }
 
   @override
   void initState() {
@@ -143,13 +148,25 @@ class _FieldRowState extends State<FieldRow> {
     super.dispose();
   }
 
-  void _rebuild() => setState(() {});
+  void _rebuild() {
+    setState(() {});
+  }
 
-  bool get _isUnknown => widget.state == InputFieldState.unknown;
-  bool get _isCalculated => widget.state == InputFieldState.calculated;
-  bool get _isError => widget.state == InputFieldState.error;
-  bool get _isEditing =>
-      !widget.isSelection && !_isUnknown && _focusNode.hasFocus;
+  bool get _isUnknown {
+    return widget.state == InputFieldState.unknown;
+  }
+
+  bool get _isCalculated {
+    return widget.state == InputFieldState.calculated;
+  }
+
+  bool get _isError {
+    return widget.state == InputFieldState.error;
+  }
+
+  bool get _isEditing {
+    return !widget.isSelection && !_isUnknown && _focusNode.hasFocus;
+  }
 
   void _handleTap() {
     if (widget.isSelection) {

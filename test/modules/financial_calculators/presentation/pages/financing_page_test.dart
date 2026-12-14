@@ -18,8 +18,9 @@ class _FakeSharer implements ResultSharer {
   final shared = <(String, Rect?)>[];
 
   @override
-  Future<void> share(String text, {Rect? origin}) async =>
-      shared.add((text, origin));
+  Future<void> share(String text, {Rect? origin}) async {
+    return shared.add((text, origin));
+  }
 }
 
 void main() {
@@ -66,7 +67,9 @@ void main() {
     );
   }
 
-  Finder row(FinancialCalculationTarget field) => find.byKey(ValueKey(field));
+  Finder row(FinancialCalculationTarget field) {
+    return find.byKey(ValueKey(field));
+  }
 
   Future<void> type(
     WidgetTester tester,
@@ -86,10 +89,12 @@ void main() {
     await type(tester, FinancialCalculationTarget.interestRate, '200');
   }
 
-  Finder inBand(String text) => find.descendant(
-    of: find.byType(CalculatorBand),
-    matching: find.text(text),
-  );
+  Finder inBand(String text) {
+    return find.descendant(
+      of: find.byType(CalculatorBand),
+      matching: find.text(text),
+    );
+  }
 
   group('FinancingPage', () {
     testWidgets('monta faixa, lista de campos e barra de ações', (
@@ -143,7 +148,22 @@ void main() {
       expect(inBand('Sua prestação vai ser'), findsOneWidget);
       expect(inBand('236,40'), findsOneWidget);
       expect(inBand('12 parcelas iguais, pela Tabela Price'), findsOneWidget);
-      expect(formCubit.finalValue.text, '236,40');
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.finalValue),
+        '236,40',
+      );
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: row(FinancialCalculationTarget.finalValue),
+                matching: find.byType(TextField),
+              ),
+            )
+            .controller!
+            .text,
+        '236,40',
+      );
 
       expect(find.text('Do total que você vai pagar'), findsOneWidget);
       expect(find.textContaining('2.836,80'), findsOneWidget);
@@ -192,7 +212,10 @@ void main() {
       expect(find.text('Não foi possível calcular'), findsOneWidget);
       expect(find.textContaining('a dívida nunca é quitada'), findsOneWidget);
       expect(find.byType(ResultDetails), findsNothing);
-      expect(formCubit.months.text, isEmpty);
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.periods),
+        isEmpty,
+      );
     });
 
     testWidgets('10.000, 70 meses, 999,99%: apagar o prazo e recalcular '
@@ -203,7 +226,10 @@ void main() {
       await type(tester, FinancialCalculationTarget.interestRate, '99999');
       await tester.tap(find.text('Calcular'));
       await tester.pumpAndSettle();
-      expect(formCubit.finalValue.text, '99.999,00');
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.finalValue),
+        '99.999,00',
+      );
 
       await type(tester, FinancialCalculationTarget.periods, '');
       await tester.tap(find.text('Calcular'));
@@ -215,7 +241,10 @@ void main() {
         find.textContaining('não dá para descobrir o prazo'),
         findsOneWidget,
       );
-      expect(formCubit.months.text, isEmpty);
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.periods),
+        isEmpty,
+      );
     });
 
     testWidgets('com menos de três campos, mostra o aviso com os campos '
@@ -252,12 +281,18 @@ void main() {
 
       expect(find.text('Campos limpos'), findsOneWidget);
       expect(inBand('e descubra o quarto'), findsOneWidget);
-      expect(formCubit.initialValue.text, isEmpty);
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.initialValue),
+        isEmpty,
+      );
 
       await tester.tap(find.text('Desfazer'));
       await tester.pumpAndSettle();
 
-      expect(formCubit.initialValue.text, '2.500,00');
+      expect(
+        formCubit.state.textOf(FinancialCalculationTarget.initialValue),
+        '2.500,00',
+      );
       expect(inBand('236,40'), findsOneWidget);
       expect(find.byType(ResultDetails), findsOneWidget);
     });

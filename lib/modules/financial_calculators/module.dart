@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
-import 'package:real_calc/modules/app_module.dart';
 import 'package:real_calc/modules/financial_calculators/presentation/pages/future_value_page.dart';
 import 'package:real_calc/modules/financial_calculators/use_case/future_value/i_calculate_future_value.dart';
 import 'package:real_calc/modules/financial_calculators/use_case/regular_deposits/i_calculate_deposit.dart';
@@ -17,7 +16,8 @@ import 'use_case/financing/i_calculate_financing.dart';
 import 'use_case/future_value/calculate_future_value.dart';
 import 'use_case/regular_deposits/calculate_deposit.dart';
 
-class FinancialCalculatorsModule extends AppModule {
+/// As calculadoras não acessam a rede, então não importam o `CoreModule`.
+class FinancialCalculatorsModule extends Module {
   @override
   void binds(i) {
     i.addLazySingleton<ICalculateFinancing>(CalculateFinancing.new);

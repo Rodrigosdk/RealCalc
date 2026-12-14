@@ -36,7 +36,9 @@ import 'use_cases/i_calculate_value_correction.dart';
 
 class ValueCorrectionModule extends Module {
   @override
-  List<Module> get imports => [CoreModule()];
+  List<Module> get imports {
+    return [CoreModule()];
+  }
 
   @override
   void binds(Injector i) {
@@ -65,8 +67,9 @@ class ValueCorrectionModule extends Module {
     i.addLazySingleton<ICorrectionDataPreparer>(CorrectionDataPreparer.new);
     i.addLazySingleton<ICorrectionSeriesRepository>(SgsRepository.new);
     i.addLazySingleton<ICalculateValueCorrection>(CalculateValueCorrection.new);
-    i.addLazySingleton<ValueCorrectionFormCubit>(ValueCorrectionFormCubit.new);
-    i.addLazySingleton<ValueCorrectionCubit>(ValueCorrectionCubit.new);
+
+    i.add<ValueCorrectionFormCubit>(ValueCorrectionFormCubit.new);
+    i.add<ValueCorrectionCubit>(ValueCorrectionCubit.new);
   }
 
   @override

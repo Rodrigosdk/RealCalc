@@ -8,17 +8,20 @@ import 'package:real_calc/core/themes/text_styles.dart';
 import 'package:real_calc/core/widgets/app_logo.dart';
 
 void main() {
-  Future<void> pump(WidgetTester tester, AppLogo logo) => tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.darkTheme,
-      home: Scaffold(body: Center(child: logo)),
-    ),
-  );
+  Future<void> pump(WidgetTester tester, AppLogo logo) {
+    return tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: Scaffold(body: Center(child: logo)),
+      ),
+    );
+  }
 
-  String assetOf(WidgetTester tester) =>
-      (tester.widget<SvgPicture>(find.byType(SvgPicture)).bytesLoader
-              as SvgAssetLoader)
-          .assetName;
+  String assetOf(WidgetTester tester) {
+    return (tester.widget<SvgPicture>(find.byType(SvgPicture)).bytesLoader
+            as SvgAssetLoader)
+        .assetName;
+  }
 
   group('AppLogo', () {
     testWidgets('símbolo em brandAmber e nome com "Real" branco e "Calc" '

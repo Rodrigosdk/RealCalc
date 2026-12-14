@@ -3,10 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:real_calc/core/themes/theme_cubit.dart';
-import 'package:real_calc/modules/app_module.dart';
 import 'package:real_calc/modules/app_widget.dart';
 import 'package:real_calc/modules/home/presentation/page/page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../common_test_utilities/test_harness.dart';
 
 void main() {
   late ThemeCubit themeCubit;
@@ -14,9 +15,14 @@ void main() {
   Future<Widget> buildApp() async {
     SharedPreferences.setMockInitialValues({});
     themeCubit = ThemeCubit(await SharedPreferences.getInstance());
+    // Só os cubits são mocks; as rotas são as do AppModule.
+    final harness = TestHarness()..setUpDefaults();
     return BlocProvider.value(
       value: themeCubit,
-      child: ModularApp(module: AppModule(), child: const AppWidget()),
+      child: ModularApp(
+        module: harness.buildModule(),
+        child: const AppWidget(),
+      ),
     );
   }
 
@@ -38,8 +44,11 @@ void main() {
 
         // O tema fica no mesmo teste: o Modular não reinicializa bem dois
         // ModularApp no mesmo arquivo.
-        ThemeMode appThemeMode() =>
-            tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+        ThemeMode appThemeMode() {
+          return tester
+              .widget<MaterialApp>(find.byType(MaterialApp))
+              .themeMode!;
+        }
 
         expect(appThemeMode(), ThemeMode.system);
 

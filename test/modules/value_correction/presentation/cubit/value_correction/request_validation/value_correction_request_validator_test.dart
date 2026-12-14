@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/period.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/value_correction.dart';
 import 'package:real_calc/modules/value_correction/domain/enum/correction_index.dart';
 import 'package:real_calc/modules/value_correction/domain/validation/value_correction_validation.dart';
 import 'package:real_calc/modules/value_correction/presentation/cubit/value_correction/request_validation/value_correction_request_validator.dart';
+
+import '../../../../../../common_test_utilities/entities/value_correction_builder.dart';
 
 void main() {
   late ValueCorrectionRequestValidator validator;
@@ -12,24 +12,15 @@ void main() {
     validator = ValueCorrectionRequestValidator(ValueCorrectionValidation());
   });
 
-  ValueCorrection params(DateTime start, DateTime end, {double value = 100}) {
-    return ValueCorrection(
-      index: CorrectionIndex.ipca.sgsCode,
-      period: Period(initial: start, end: end),
-      percentage: 0,
-      originalValue: value,
-      factor: 1,
-      adjustedValue: value,
-      variation: 0,
-    );
-  }
-
   group('ValueCorrectionRequestValidator', () {
     test('aceita período válido', () {
       expect(
         validator.validate(
           index: CorrectionIndex.ipca,
-          params: params(DateTime(2024, 1), DateTime(2024, 12)),
+          params: ValueCorrectionBuilder.build(
+            initial: DateTime(2024, 1),
+            end: DateTime(2024, 12),
+          ),
         ),
         isNull,
       );
@@ -39,7 +30,10 @@ void main() {
       expect(
         validator.validate(
           index: CorrectionIndex.ipcaE,
-          params: params(DateTime(1991, 12), DateTime(1992, 1)),
+          params: ValueCorrectionBuilder.build(
+            initial: DateTime(1991, 12),
+            end: DateTime(1992, 1),
+          ),
         ),
         CorrectionIndex.ipcaE.availabilityMessage,
       );
@@ -49,7 +43,10 @@ void main() {
       expect(
         validator.validate(
           index: CorrectionIndex.ipca,
-          params: params(DateTime(2024, 2), DateTime(2024, 1)),
+          params: ValueCorrectionBuilder.build(
+            initial: DateTime(2024, 2),
+            end: DateTime(2024, 1),
+          ),
         ),
         'A data inicial não pode ser maior do que a data final. Por favor, corrija o intervalo selecionado.',
       );
@@ -59,7 +56,10 @@ void main() {
       expect(
         validator.validate(
           index: CorrectionIndex.ipca,
-          params: params(DateTime(2010, 1), DateTime(2020, 2)),
+          params: ValueCorrectionBuilder.build(
+            initial: DateTime(2010, 1),
+            end: DateTime(2020, 2),
+          ),
         ),
         'O período entre as datas não pode ser superior a 10 anos exatos.',
       );

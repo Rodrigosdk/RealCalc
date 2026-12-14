@@ -26,6 +26,9 @@ class ThemeCubit extends Cubit<ThemeMode> {
   }
 
   /// Alterna entre claro e escuro a partir do brilho que está na tela.
-  Future<void> toggle(Brightness current) =>
-      setMode(current == Brightness.dark ? ThemeMode.light : ThemeMode.dark);
+  Future<void> toggle(Brightness current) {
+    return setMode(
+      current == Brightness.dark ? ThemeMode.light : ThemeMode.dark,
+    );
+  }
 }
