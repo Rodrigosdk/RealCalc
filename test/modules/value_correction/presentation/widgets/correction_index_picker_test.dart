@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:real_calc/core/widgets/app_icon.dart';
 
-import '../../../../app_icon_finder.dart';
-import 'package:real_calc/core/themes/app_theme.dart';
+import '../../../../common_test_utilities/app_icon_finder.dart';
 import 'package:real_calc/core/themes/calculator_palette.dart';
 import 'package:real_calc/core/widgets/app_sheet.dart';
 import 'package:real_calc/modules/value_correction/domain/enum/correction_index.dart';
 import 'package:real_calc/modules/value_correction/presentation/widgets/correction_index_picker.dart';
+
+import '../../../../common_test_utilities/widgets/pump_app.dart';
 
 void main() {
   CorrectionIndex? selected;
@@ -15,31 +16,27 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     Size size = const Size(400, 800),
-    ThemeData? theme,
+    ThemeMode themeMode = ThemeMode.light,
   }) async {
     selected = null;
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: theme ?? AppTheme.lightTheme,
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => Center(
-              child: TextButton(
-                onPressed: () => showCorrectionIndexPicker(
-                  context,
-                  selectedIndex: CorrectionIndex.ipca,
-                  onSelected: (index) => selected = index,
-                ),
-                child: const Text('Abrir'),
+    await pumpApp(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (context) => Center(
+            child: TextButton(
+              onPressed: () => showCorrectionIndexPicker(
+                context,
+                selectedIndex: CorrectionIndex.ipca,
+                onSelected: (index) => selected = index,
               ),
+              child: const Text('Abrir'),
             ),
           ),
         ),
       ),
+      size: size,
+      themeMode: themeMode,
     );
     await tester.tap(find.text('Abrir'));
     await tester.pumpAndSettle();
@@ -236,12 +233,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final (name, theme) in [
-      ('claro', AppTheme.lightTheme),
-      ('escuro', AppTheme.darkTheme),
+    for (final (name, themeMode) in [
+      ('claro', ThemeMode.light),
+      ('escuro', ThemeMode.dark),
     ]) {
       testWidgets('sem overflow em 360x640 no tema $name', (tester) async {
-        await open(tester, size: const Size(360, 640), theme: theme);
+        await open(tester, size: const Size(360, 640), themeMode: themeMode);
         expect(tester.takeException(), isNull);
       });
     }

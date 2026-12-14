@@ -2,13 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:real_calc/core/errors/messages.dart';
 import 'package:real_calc/core/seed_works/error.dart';
-import 'package:real_calc/core/seed_works/network.dart';
 import 'package:real_calc/core/seed_works/result.dart';
 import 'package:real_calc/modules/value_correction/domain/entities/series_point.dart';
 import 'package:real_calc/modules/value_correction/domain/enum/correction_index.dart';
 import 'package:real_calc/modules/value_correction/infrastructure/repositories/sgs_repository.dart';
 
-class MockNetwork extends Mock implements Network {}
+import '../../../../common_test_utilities/mocks.dart';
 
 void main() {
   late MockNetwork network;
@@ -20,33 +19,29 @@ void main() {
   });
 
   group('SgsRepository', () {
-    test(
-      'deve montar a URL e converter payload válido em SeriesPoint',
-      () async {
-        when(() => network.get<List<dynamic>>(any())).thenAnswer(
-          (_) async => SuccessResult<ErrorMessages, List<dynamic>>([
-            {'data': '01/01/2023', 'valor': '0.53'},
-            {'data': '01/02/2023', 'valor': '0.81'},
-          ]),
-        );
+    test('monta a URL e converte payload válido em SeriesPoint', () async {
+      when(() => network.get<List<dynamic>>(any())).thenAnswer(
+        (_) async => SuccessResult<ErrorMessages, List<dynamic>>([
+          {'data': '01/01/2023', 'valor': '0.53'},
+          {'data': '01/02/2023', 'valor': '0.81'},
+        ]),
+      );
 
-        final result = await repository.getSeries(
-          index: CorrectionIndex.ipca,
-          start: DateTime(2023, 1, 1),
-          end: DateTime(2023, 2, 1),
-        );
+      final result = await repository.getSeries(
+        index: CorrectionIndex.ipca,
+        start: DateTime(2023, 1, 1),
+        end: DateTime(2023, 2, 1),
+      );
 
-        expect(result.isSuccess, isTrue);
-        expect(result.getOrNull(), [
-          SeriesPoint(date: DateTime(2023, 1, 1), value: 0.53),
-          SeriesPoint(date: DateTime(2023, 2, 1), value: 0.81),
-        ]);
-        verify(
-          () =>
-              network.get<List<dynamic>>(any(that: contains('bcdata.sgs.433'))),
-        ).called(1);
-      },
-    );
+      expect(result.isSuccess, isTrue);
+      expect(result.getOrNull(), [
+        SeriesPoint(date: DateTime(2023, 1, 1), value: 0.53),
+        SeriesPoint(date: DateTime(2023, 2, 1), value: 0.81),
+      ]);
+      verify(
+        () => network.get<List<dynamic>>(any(that: contains('bcdata.sgs.433'))),
+      ).called(1);
+    });
 
     test(
       'consulta o IGP-M histórico de alta precisão pela série SGS 28655',
@@ -77,7 +72,7 @@ void main() {
       },
     );
 
-    test('deve ignorar pontos com valor inválido', () async {
+    test('ignora pontos com valor inválido', () async {
       when(() => network.get<List<dynamic>>(any())).thenAnswer(
         (_) async => SuccessResult<ErrorMessages, List<dynamic>>([
           {'data': '01/01/2023', 'valor': '0.53'},
@@ -126,7 +121,7 @@ void main() {
       ]);
     });
 
-    test('deve propagar erro de conexão da rede', () async {
+    test('propaga erro de conexão da rede', () async {
       when(() => network.get<List<dynamic>>(any())).thenAnswer(
         (_) async => FailureResult<ErrorMessages, List<dynamic>>(
           ServerErrorMessages.connectionError,
@@ -177,7 +172,7 @@ void main() {
     );
 
     test(
-      'deve dividir série diária em janelas de 10 anos sem duplicar a fronteira',
+      'divide série diária em janelas de 10 anos sem duplicar a fronteira',
       () async {
         when(() => network.get<List<dynamic>>(any())).thenAnswer((
           invocation,
@@ -311,7 +306,7 @@ void main() {
       },
     );
 
-    test('deve reaproveitar resultado em cache para a mesma janela', () async {
+    test('reaproveita o resultado em cache para a mesma janela', () async {
       when(() => network.get<List<dynamic>>(any())).thenAnswer(
         (_) async => SuccessResult<ErrorMessages, List<dynamic>>([
           {'data': '01/01/2014', 'valor': '1.00'},
@@ -336,7 +331,7 @@ void main() {
     });
 
     test(
-      'deve retornar erro quando a série termina antes do mês final solicitado',
+      'retorna erro quando a série termina antes do mês final solicitado',
       () async {
         when(() => network.get<List<dynamic>>(any())).thenAnswer(
           (_) async => SuccessResult<ErrorMessages, List<dynamic>>([
@@ -355,7 +350,7 @@ void main() {
       },
     );
 
-    test('deve falhar o conjunto quando uma janela falha', () async {
+    test('uma janela com falha derruba o conjunto', () async {
       when(() => network.get<List<dynamic>>(any())).thenAnswer((
         invocation,
       ) async {

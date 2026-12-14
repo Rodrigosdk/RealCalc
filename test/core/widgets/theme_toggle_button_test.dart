@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:real_calc/core/widgets/app_icon.dart';
 
-import '../../app_icon_finder.dart';
+import '../../common_test_utilities/app_icon_finder.dart';
 import 'package:real_calc/core/themes/theme_cubit.dart';
 import 'package:real_calc/core/widgets/theme_toggle_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';

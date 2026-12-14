@@ -11,7 +11,7 @@ import 'package:real_calc/modules/home/module.dart';
 import 'package:real_calc/modules/home/presentation/page/page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../fake_network.dart';
+import '../../common_test_utilities/network/fake_network.dart';
 
 void main() {
   group('HomeModule Tests', () {

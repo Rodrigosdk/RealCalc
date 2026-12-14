@@ -7,7 +7,7 @@ import 'package:real_calc/modules/app_widget.dart';
 import 'package:real_calc/modules/home/presentation/page/page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../test_harness.dart';
+import '../common_test_utilities/test_harness.dart';
 
 void main() {
   late ThemeCubit themeCubit;
