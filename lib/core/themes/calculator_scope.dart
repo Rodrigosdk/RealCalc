@@ -8,9 +8,11 @@ class CalculatorScope extends StatelessWidget {
 
   const CalculatorScope({required this.kind, required this.child, super.key});
 
-  static CalculatorPalette? maybeOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<_CalculatorPaletteScope>()
-      ?.palette;
+  static CalculatorPalette? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<_CalculatorPaletteScope>()
+        ?.palette;
+  }
 
   static CalculatorPalette of(BuildContext context) {
     final palette = maybeOf(context);
@@ -50,6 +52,7 @@ class _CalculatorPaletteScope extends InheritedWidget {
   const _CalculatorPaletteScope({required this.palette, required super.child});
 
   @override
-  bool updateShouldNotify(_CalculatorPaletteScope oldWidget) =>
-      palette != oldWidget.palette;
+  bool updateShouldNotify(_CalculatorPaletteScope oldWidget) {
+    return palette != oldWidget.palette;
+  }
 }

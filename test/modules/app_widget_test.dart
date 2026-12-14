@@ -7,7 +7,7 @@ import 'package:real_calc/modules/app_widget.dart';
 import 'package:real_calc/modules/home/presentation/page/page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../test_harness.dart';
+import '../common_test_utilities/test_harness.dart';
 
 void main() {
   late ThemeCubit themeCubit;
@@ -44,8 +44,11 @@ void main() {
 
         // O tema fica no mesmo teste: o Modular não reinicializa bem dois
         // ModularApp no mesmo arquivo.
-        ThemeMode appThemeMode() =>
-            tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+        ThemeMode appThemeMode() {
+          return tester
+              .widget<MaterialApp>(find.byType(MaterialApp))
+              .themeMode!;
+        }
 
         expect(appThemeMode(), ThemeMode.system);
 

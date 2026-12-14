@@ -17,10 +17,12 @@ class Methodology {
 
   const Methodology(this.items);
 
-  static Methodology? of(CalculatorKind kind) => switch (kind) {
-    CalculatorKind.correction => correction,
-    _ => null,
-  };
+  static Methodology? of(CalculatorKind kind) {
+    return switch (kind) {
+      CalculatorKind.correction => correction,
+      _ => null,
+    };
+  }
 
   static const correction = Methodology([
     MethodologyItem(

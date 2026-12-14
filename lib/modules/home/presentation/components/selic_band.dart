@@ -75,7 +75,9 @@ class _MetricView extends StatelessWidget {
     required this.onRetry,
   });
 
-  String get _rate => '${_rateFormat.format(metric.anualRate)}%';
+  String get _rate {
+    return '${_rateFormat.format(metric.anualRate)}%';
+  }
 
   String get _variation {
     final change = metric.variationPercent.abs();
@@ -89,7 +91,10 @@ class _MetricView extends StatelessWidget {
     if (date == null || DateUtils.isSameDay(date, today)) {
       return 'atualizada hoje';
     }
-    String two(int value) => value.toString().padLeft(2, '0');
+    String two(int value) {
+      return value.toString().padLeft(2, '0');
+    }
+
     return 'atualizada em ${two(date.day)}/${two(date.month)}';
   }
 
@@ -162,8 +167,8 @@ class _MetricView extends StatelessWidget {
         SizedBox(
           height: SelicBand.chartHeight,
           width: double.infinity,
-          child: switch (chart) {
-            _ChartState.ready => Semantics(
+          child: <_ChartState, Widget Function()>{
+            _ChartState.ready: () => Semantics(
               image: true,
               label:
                   'Gráfico da Selic nos últimos ${period.label}, '
@@ -176,20 +181,20 @@ class _MetricView extends StatelessWidget {
                 ),
               ),
             ),
-            _ChartState.loading => DecoratedBox(
+            _ChartState.loading: () => DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
-            _ChartState.unavailable => Align(
+            _ChartState.unavailable: () => Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 'Gráfico de ${period.label} indisponível sem conexão.',
                 style: AppTextStyles.caption.copyWith(color: soft),
               ),
             ),
-          },
+          }[chart]!(),
         ),
         const SizedBox(height: AppSpacing.md),
         if (offline)
@@ -362,7 +367,9 @@ class _Skeleton extends StatefulWidget {
   const _Skeleton();
 
   @override
-  State<_Skeleton> createState() => _SkeletonState();
+  State<_Skeleton> createState() {
+    return _SkeletonState();
+  }
 }
 
 class _SkeletonState extends State<_Skeleton>
@@ -400,14 +407,16 @@ class _SkeletonState extends State<_Skeleton>
           final color = Colors.white.withValues(
             alpha: 0.10 + 0.10 * _controller.value,
           );
-          Widget block(double width, double height) => Container(
-            width: width,
-            height: height,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(6),
-            ),
-          );
+          Widget block(double width, double height) {
+            return Container(
+              width: width,
+              height: height,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(6),
+              ),
+            );
+          }
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,

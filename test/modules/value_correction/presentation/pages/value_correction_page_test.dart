@@ -1,25 +1,16 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:mocktail/mocktail.dart';
-import 'package:real_calc/core/errors/failures.dart';
 import 'package:real_calc/core/errors/messages.dart';
 import 'package:real_calc/core/seed_works/error.dart';
 import 'package:real_calc/core/seed_works/result.dart';
 import 'package:real_calc/core/services/result_sharer.dart';
-import 'package:real_calc/core/themes/app_theme.dart';
 import 'package:real_calc/core/widgets/bottom_action_bar.dart';
 import 'package:real_calc/core/widgets/calculator_band/calculator_band.dart';
 import 'package:real_calc/core/widgets/result_details/result_details.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/period.dart';
 import 'package:real_calc/modules/value_correction/domain/entities/series_point.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/value_correction.dart';
 import 'package:real_calc/modules/value_correction/domain/enum/correction_index.dart';
-import 'package:real_calc/modules/value_correction/domain/enum/series_kind.dart';
-import 'package:real_calc/modules/value_correction/domain/repositories/i_correction_series_repository.dart';
 import 'package:real_calc/modules/value_correction/domain/validation/value_correction_validation.dart';
 import 'package:real_calc/modules/value_correction/presentation/cubit/forms/date_formatting/correction_form_input_formatter.dart';
 import 'package:real_calc/modules/value_correction/presentation/cubit/forms/date_parsing/correction_form_date_parser.dart';
@@ -30,89 +21,48 @@ import 'package:real_calc/modules/value_correction/presentation/cubit/value_corr
 import 'package:real_calc/modules/value_correction/presentation/cubit/value_correction/request_validation/value_correction_request_validator.dart';
 import 'package:real_calc/modules/value_correction/presentation/cubit/value_correction/value_correction_cubit.dart';
 import 'package:real_calc/modules/value_correction/presentation/pages/value_correction_page.dart';
-import 'package:real_calc/modules/value_correction/use_cases/i_calculate_value_correction.dart';
 
-class MockCorrectionSeriesRepository extends Mock
-    implements ICorrectionSeriesRepository {}
-
-class MockCalculateValueCorrection extends Mock
-    implements ICalculateValueCorrection {}
-
-class ValueCorrectionFake extends Fake implements ValueCorrection {}
+import '../../../../common_test_utilities/entities/value_correction_builder.dart';
+import '../../../../common_test_utilities/repositories/correction_series_repository_builder.dart';
+import '../../../../common_test_utilities/use_cases/calculate_value_correction_builder.dart';
+import '../../../../common_test_utilities/widgets/pump_app.dart';
 
 class FakeSharer implements ResultSharer {
   final shared = <String>[];
 
   @override
-  Future<void> share(String text, {Rect? origin}) async => shared.add(text);
+  Future<void> share(String text, {Rect? origin}) async {
+    return shared.add(text);
+  }
 }
 
-ValueCorrection ipcaResult({bool withValue = true}) => ValueCorrection(
-  index: CorrectionIndex.ipca.sgsCode,
-  period: Period(initial: DateTime(2001, 12), end: DateTime(2003, 12)),
-  percentage: 100,
-  originalValue: withValue ? 5555.55 : null,
-  factor: 1.2379507,
-  adjustedValue: withValue ? 6877.498 : null,
-  variation: 23.79507,
-);
-
 void main() {
-  late MockCorrectionSeriesRepository repository;
-  late MockCalculateValueCorrection calculate;
+  late CorrectionSeriesRepositoryBuilder repository;
+  late CalculateValueCorrectionBuilder calculate;
   late ValueCorrectionFormCubit formCubit;
   late ValueCorrectionCubit correctionCubit;
   late FakeSharer sharer;
 
   setUpAll(() async {
     await initializeDateFormatting('pt_BR', null);
-    registerFallbackValue(CorrectionIndex.ipca);
-    registerFallbackValue(SeriesKind.monthlyVariation);
-    registerFallbackValue(ValueCorrectionFake());
   });
 
-  void seriesAnswers(
-    Future<Result<ErrorMessages, List<SeriesPoint>>> Function() answer,
-  ) {
-    when(
-      () => repository.getSeries(
-        index: any(named: 'index'),
-        start: any(named: 'start'),
-        end: any(named: 'end'),
-      ),
-    ).thenAnswer((_) => answer());
-  }
-
-  void calculationReturns(ValueCorrection result) {
-    when(
-      () => calculate.call(
-        params: any(named: 'params'),
-        series: any(named: 'series'),
-        type: any(named: 'type'),
-      ),
-    ).thenReturn(SuccessResult<Failure, ValueCorrection>(result));
-  }
-
   setUp(() {
-    repository = MockCorrectionSeriesRepository();
-    calculate = MockCalculateValueCorrection();
+    repository = CorrectionSeriesRepositoryBuilder()
+      ..returns([SeriesPoint(date: DateTime(2002, 1, 1), value: 0.5)]);
+    calculate = CalculateValueCorrectionBuilder()
+      ..returns(ValueCorrectionBuilder.buildIpcaResult());
     sharer = FakeSharer();
     formCubit = ValueCorrectionFormCubit(
       CorrectionFormInputFormatter(),
       CorrectionFormValidator(CorrectionFormDateParser()),
     )..setIndex(CorrectionIndex.ipca);
     correctionCubit = ValueCorrectionCubit(
-      repository,
-      calculate,
+      repository.build(),
+      calculate.build(),
       ValueCorrectionRequestParser(CorrectionFormDateParser()),
       ValueCorrectionRequestValidator(ValueCorrectionValidation()),
     );
-    seriesAnswers(
-      () async => SuccessResult<ErrorMessages, List<SeriesPoint>>([
-        SeriesPoint(date: DateTime(2002, 1, 1), value: 0.5),
-      ]),
-    );
-    calculationReturns(ipcaResult());
   });
 
   tearDown(() async {
@@ -126,34 +76,31 @@ void main() {
     Size size = const Size(400, 900),
     double textScale = 1,
   }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = textScale;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: themeMode,
-        home: MultiBlocProvider(
-          providers: [
-            BlocProvider.value(value: formCubit),
-            BlocProvider.value(value: correctionCubit),
-          ],
-          child: ValueCorrectionPage(sharer: sharer),
-        ),
+    await pumpApp(
+      tester,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: formCubit),
+          BlocProvider.value(value: correctionCubit),
+        ],
+        child: ValueCorrectionPage(sharer: sharer),
       ),
+      size: size,
+      textScale: textScale,
+      themeMode: themeMode,
     );
   }
 
-  Finder inBand(String text) => find.descendant(
-    of: find.byType(CalculatorBand),
-    matching: find.text(text),
-  );
+  Finder inBand(String text) {
+    return find.descendant(
+      of: find.byType(CalculatorBand),
+      matching: find.text(text),
+    );
+  }
 
-  Finder row(ValueCorrectionField field) => find.byKey(ValueKey(field));
+  Finder row(ValueCorrectionField field) {
+    return find.byKey(ValueKey(field));
+  }
 
   Future<void> fillExample(WidgetTester tester, {bool withValue = true}) async {
     formCubit.changed(ValueCorrectionField.initialDate, '12/2001');
@@ -176,9 +123,12 @@ void main() {
       formCubit.setIndex(CorrectionIndex.cdi);
       await tester.pumpAndSettle();
 
-      TextField field(ValueCorrectionField key) => tester.widget<TextField>(
-        find.descendant(of: row(key), matching: find.byType(TextField)),
-      );
+      TextField field(ValueCorrectionField key) {
+        return tester.widget<TextField>(
+          find.descendant(of: row(key), matching: find.byType(TextField)),
+        );
+      }
+
       expect(
         field(ValueCorrectionField.initialDate).controller!.text,
         '01/12/2001',
@@ -248,7 +198,9 @@ void main() {
     });
 
     testWidgets('sem valor, mostra só a variação e o fator', (tester) async {
-      calculationReturns(ipcaResult(withValue: false));
+      calculate.returns(
+        ValueCorrectionBuilder.buildIpcaResult(withValue: false),
+      );
       await pump(tester);
       await fillExample(tester, withValue: false);
       await correct(tester);
@@ -277,8 +229,7 @@ void main() {
     testWidgets('carregando: indicador no botão e campos bloqueados', (
       tester,
     ) async {
-      final pending = Completer<Result<ErrorMessages, List<SeriesPoint>>>();
-      seriesAnswers(() => pending.future);
+      final pending = repository.returnsPending();
       await pump(tester);
       await fillExample(tester);
 
@@ -296,7 +247,7 @@ void main() {
       );
       expect(absorb.absorbing, isTrue);
 
-      pending.complete(
+      pending.single.complete(
         SuccessResult<ErrorMessages, List<SeriesPoint>>(const []),
       );
       await tester.pumpAndSettle();
@@ -336,11 +287,7 @@ void main() {
     testWidgets('erro de rede: faixa "Sem conexão" e "Tentar de novo"', (
       tester,
     ) async {
-      seriesAnswers(
-        () async => FailureResult<ErrorMessages, List<SeriesPoint>>(
-          ServerErrorMessages.connectionError,
-        ),
-      );
+      repository.fails(ServerErrorMessages.connectionError);
       await pump(tester);
       await fillExample(tester);
       await correct(tester);
@@ -351,13 +298,7 @@ void main() {
       await tester.tap(find.text('Tentar de novo'));
       await tester.pumpAndSettle();
 
-      verify(
-        () => repository.getSeries(
-          index: any(named: 'index'),
-          start: any(named: 'start'),
-          end: any(named: 'end'),
-        ),
-      ).called(2);
+      repository.verifyCalled(2);
     });
 
     testWidgets('compartilhar usa o texto da Correção', (tester) async {
@@ -428,14 +369,12 @@ void main() {
     testWidgets('valores perto do limite cabem em 360dp com fonte em 130%', (
       tester,
     ) async {
-      calculationReturns(
-        ValueCorrection(
-          index: CorrectionIndex.ipca.sgsCode,
-          period: Period(initial: DateTime(2001, 12), end: DateTime(2003, 12)),
-          percentage: 100,
+      calculate.returns(
+        ValueCorrectionBuilder.build(
+          initial: DateTime(2001, 12),
+          end: DateTime(2003, 12),
           originalValue: 999999999999.99,
           factor: 1.0000001,
-          adjustedValue: 999999999999.99,
           variation: 0.00001,
         ),
       );

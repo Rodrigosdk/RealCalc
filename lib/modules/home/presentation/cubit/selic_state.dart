@@ -13,7 +13,9 @@ sealed class SelicState {
     this.chartUnavailable = false,
   ]);
 
-  bool get offline => this is SelicError || (metric?.offline ?? false);
+  bool get offline {
+    return this is SelicError || (metric?.offline ?? false);
+  }
 }
 
 final class SelicInitial extends SelicState {

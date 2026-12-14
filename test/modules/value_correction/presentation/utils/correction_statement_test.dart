@@ -1,20 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:real_calc/core/widgets/calculator_band/band_statement.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/period.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/value_correction.dart';
 import 'package:real_calc/modules/value_correction/domain/enum/correction_index.dart';
 import 'package:real_calc/modules/value_correction/presentation/utils/correction_statement.dart';
 
-ValueCorrection ipcaResult({double? original = 5555.55, double? adjusted}) =>
-    ValueCorrection(
-      index: CorrectionIndex.ipca.sgsCode,
-      period: Period(initial: DateTime(2001, 12), end: DateTime(2003, 12)),
-      percentage: 100,
-      originalValue: original,
-      factor: 1.2379507,
-      adjustedValue: original == null ? null : (adjusted ?? 6877.498),
-      variation: 23.79507,
-    );
+import '../../../../common_test_utilities/entities/value_correction_builder.dart';
 
 void main() {
   final nbsp = String.fromCharCode(0xA0);
@@ -33,7 +22,10 @@ void main() {
 
     test('com valor', () {
       expect(
-        correctionStatement(index: CorrectionIndex.ipca, result: ipcaResult()),
+        correctionStatement(
+          index: CorrectionIndex.ipca,
+          result: ValueCorrectionBuilder.buildIpcaResult(),
+        ),
         BandStatement(
           kicker: 'Hoje, seus R\$${nbsp}5.555,55 valem',
           value: '6.877,50',
@@ -47,7 +39,7 @@ void main() {
       expect(
         correctionStatement(
           index: CorrectionIndex.ipca,
-          result: ipcaResult(original: null),
+          result: ValueCorrectionBuilder.buildIpcaResult(withValue: false),
         ),
         const BandStatement(
           kicker: 'Pelo IPCA, de 12/2001 a 12/2003, a correção é de',
@@ -72,7 +64,7 @@ void main() {
       expect(
         correctionStatement(
           index: CorrectionIndex.ipca,
-          result: ipcaResult(),
+          result: ValueCorrectionBuilder.buildIpcaResult(),
           outOfRange: true,
           offline: true,
         ),

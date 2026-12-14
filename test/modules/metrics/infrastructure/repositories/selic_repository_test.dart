@@ -2,12 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:real_calc/core/errors/messages.dart';
 import 'package:real_calc/core/seed_works/error.dart';
-import 'package:real_calc/core/seed_works/network.dart';
 import 'package:real_calc/core/seed_works/result.dart';
 import 'package:real_calc/modules/metrics/infrastructure/repositories/selic_repository.dart';
 import 'package:real_calc/shared/network/response/sgs_point_response.dart';
 
-class MockNetwork extends Mock implements Network {}
+import '../../../../common_test_utilities/mocks.dart';
 
 void main() {
   late MockNetwork network;

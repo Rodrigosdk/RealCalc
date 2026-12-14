@@ -13,7 +13,7 @@ import 'package:real_calc/modules/value_correction/presentation/pages/value_corr
 import 'package:real_calc/modules/value_correction/use_cases/calculate_value_correction.dart';
 import 'package:real_calc/modules/value_correction/use_cases/i_calculate_value_correction.dart';
 
-import '../../fake_network.dart';
+import '../../common_test_utilities/network/fake_network.dart';
 
 void main() {
   setUpAll(() async {
@@ -30,7 +30,7 @@ void main() {
       Modular.destroy();
     });
 
-    test('deve resolver o caso de uso e o repositório das séries', () {
+    test('resolve o caso de uso e o repositório das séries', () {
       expect(
         Modular.get<ICalculateValueCorrection>(),
         isA<CalculateValueCorrection>(),
@@ -53,20 +53,17 @@ void main() {
       expect(nextForm, isNot(same(form)));
     });
 
-    testWidgets(
-      'Deve conseguir resolver e renderizar a ValueCorrectionPage através da rota base',
-      (tester) async {
-        await tester.pumpWidget(
-          MaterialApp.router(
-            theme: AppTheme.darkTheme,
-            routerConfig: Modular.routerConfig,
-          ),
-        );
+    testWidgets('a rota base abre a ValueCorrectionPage', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.darkTheme,
+          routerConfig: Modular.routerConfig,
+        ),
+      );
 
-        await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-        expect(find.byType(ValueCorrectionPage), findsOneWidget);
-      },
-    );
+      expect(find.byType(ValueCorrectionPage), findsOneWidget);
+    });
   });
 }

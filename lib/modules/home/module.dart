@@ -11,7 +11,9 @@ import 'presentation/cubit/selic_cubit.dart';
 
 class HomeModule extends Module {
   @override
-  List<Module> get imports => [MetricsModule()];
+  List<Module> get imports {
+    return [MetricsModule()];
+  }
 
   @override
   void binds(i) {

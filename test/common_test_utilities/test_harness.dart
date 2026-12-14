@@ -61,12 +61,14 @@ class TestHarness {
     );
   }
 
-  AppModuleTest buildModule() => AppModuleTest(
-    financingCubit: financingCubit,
-    futureValueCubit: futureValueCubit,
-    selicCubit: selicCubit,
-    greetingCubit: greetingCubit,
-    financingFormCubit: financingFormCubit,
-    regularDepositsCubit: regularDepositsCubit,
-  );
+  AppModuleTest buildModule() {
+    return AppModuleTest(
+      financingCubit: financingCubit,
+      futureValueCubit: futureValueCubit,
+      selicCubit: selicCubit,
+      greetingCubit: greetingCubit,
+      financingFormCubit: financingFormCubit,
+      regularDepositsCubit: regularDepositsCubit,
+    );
+  }
 }

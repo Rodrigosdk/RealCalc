@@ -1,9 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:real_calc/core/errors/failures.dart';
 import 'package:real_calc/modules/value_correction/domain/entities/correction_calculation_data.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/period.dart';
 import 'package:real_calc/modules/value_correction/domain/entities/series_point.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/value_correction.dart';
 import 'package:real_calc/modules/value_correction/domain/enum/correction_index.dart';
 import 'package:real_calc/modules/value_correction/domain/enum/series_kind.dart';
 import 'package:real_calc/modules/value_correction/domain/validation/value_correction_validation.dart';
@@ -12,6 +10,8 @@ import 'package:real_calc/modules/value_correction/use_cases/correction/data_val
 import 'package:real_calc/modules/value_correction/use_cases/correction/rate_calculation/correction_rate_calculator.dart';
 import 'package:real_calc/modules/value_correction/use_cases/correction/series_filtering/correction_period_series_filter.dart';
 import 'package:real_calc/modules/value_correction/use_cases/correction/series_selection/correction_index_series_selector.dart';
+
+import '../../../../../common_test_utilities/entities/value_correction_builder.dart';
 
 void main() {
   late CorrectionDataPreparer preparer;
@@ -26,22 +26,6 @@ void main() {
     );
   });
 
-  ValueCorrection buildParams({int? index, DateTime? start, DateTime? end}) {
-    final originalValue = 100.0;
-    return ValueCorrection(
-      index: index ?? CorrectionIndex.ipca.sgsCode,
-      period: Period(
-        initial: start ?? DateTime(2024, 1, 1),
-        end: end ?? DateTime(2024, 2, 1),
-      ),
-      percentage: 100,
-      originalValue: originalValue,
-      factor: 1,
-      adjustedValue: originalValue,
-      variation: 0,
-    );
-  }
-
   group('CorrectionDataPreparer', () {
     test('retorna os pontos filtrados e selecionados para cálculo', () {
       final series = [
@@ -52,7 +36,7 @@ void main() {
       ];
 
       final result = preparer.prepare(
-        params: buildParams(),
+        params: ValueCorrectionBuilder.build(),
         series: series,
         type: SeriesKind.monthlyVariation,
       );
@@ -67,8 +51,8 @@ void main() {
 
     test('propaga falha quando os parâmetros são inválidos', () {
       final result = preparer.prepare(
-        params: buildParams(
-          start: DateTime(2024, 2, 1),
+        params: ValueCorrectionBuilder.build(
+          initial: DateTime(2024, 2, 1),
           end: DateTime(2024, 1, 1),
         ),
         series: const [],
@@ -81,7 +65,7 @@ void main() {
 
     test('retorna falha quando não há taxas para o período', () {
       final result = preparer.prepare(
-        params: buildParams(),
+        params: ValueCorrectionBuilder.build(),
         series: const [],
         type: SeriesKind.monthlyVariation,
       );
@@ -104,9 +88,9 @@ void main() {
       final series = [firstRate, secondRate];
 
       final result = preparer.prepare(
-        params: buildParams(
-          index: CorrectionIndex.poupancaNova.sgsCode,
-          start: DateTime(2024, 1, 15),
+        params: ValueCorrectionBuilder.build(
+          index: CorrectionIndex.poupancaNova,
+          initial: DateTime(2024, 1, 15),
           end: DateTime(2024, 4, 15),
         ),
         series: series,
@@ -119,9 +103,9 @@ void main() {
 
     test('prepara a taxa acumulada da Taxa Legal', () {
       final result = preparer.prepare(
-        params: buildParams(
-          index: CorrectionIndex.taxaLegal.sgsCode,
-          start: DateTime(2024, 1, 1),
+        params: ValueCorrectionBuilder.build(
+          index: CorrectionIndex.taxaLegal,
+          initial: DateTime(2024, 1, 1),
           end: DateTime(2024, 2, 1),
         ),
         series: [SeriesPoint(date: DateTime(2024, 1, 1), value: 1)],

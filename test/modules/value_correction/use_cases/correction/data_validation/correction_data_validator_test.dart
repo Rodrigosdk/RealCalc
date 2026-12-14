@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:real_calc/core/errors/failures.dart';
 import 'package:real_calc/core/errors/messages.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/period.dart';
 import 'package:real_calc/modules/value_correction/domain/entities/series_point.dart';
-import 'package:real_calc/modules/value_correction/domain/entities/value_correction.dart';
 import 'package:real_calc/modules/value_correction/domain/enum/correction_index.dart';
 import 'package:real_calc/modules/value_correction/domain/enum/series_kind.dart';
 import 'package:real_calc/modules/value_correction/domain/validation/value_correction_validation.dart';
 import 'package:real_calc/modules/value_correction/use_cases/correction/data_validation/correction_data_validator.dart';
+
+import '../../../../../common_test_utilities/entities/value_correction_builder.dart';
 
 void main() {
   late CorrectionDataValidator validator;
@@ -16,32 +16,15 @@ void main() {
     validator = CorrectionDataValidator(ValueCorrectionValidation());
   });
 
-  ValueCorrection buildParams({
-    DateTime? start,
-    DateTime? end,
-    double percentage = 100,
-    double? value = 100,
-  }) {
-    return ValueCorrection(
-      index: CorrectionIndex.ipca.sgsCode,
-      period: Period(
-        initial: start ?? DateTime(2024, 1, 1),
-        end: end ?? DateTime(2024, 2, 1),
-      ),
-      percentage: percentage,
-      originalValue: value,
-      factor: 1,
-      adjustedValue: value,
-      variation: 0,
-    );
-  }
-
   group('CorrectionDataValidator', () {
     test('aceita parâmetros válidos e retorna falha para período inválido', () {
-      expect(validator.validateParams(buildParams()), isNull);
+      expect(validator.validateParams(ValueCorrectionBuilder.build()), isNull);
 
       final failure = validator.validateParams(
-        buildParams(start: DateTime(2024, 2, 1), end: DateTime(2024, 1, 1)),
+        ValueCorrectionBuilder.build(
+          initial: DateTime(2024, 2, 1),
+          end: DateTime(2024, 1, 1),
+        ),
       );
 
       expect(failure, isA<ValidationFailure>());

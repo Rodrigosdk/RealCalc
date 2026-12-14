@@ -27,13 +27,14 @@ Result<Failure, FinancialCalculation> ensureWithinLimits(
   }
 
   // A tela mostra duas casas e trata 0,00 como campo vazio.
-  final displayable = switch (calculated) {
-    null => true,
-    FinancialCalculationTarget.initialValue => result.initialValue >= halfCent,
-    FinancialCalculationTarget.finalValue => result.finalValue >= halfCent,
-    FinancialCalculationTarget.interestRate => result.rate >= halfCent,
-    FinancialCalculationTarget.periods => result.periods >= 1,
+  final displayableFields = {
+    FinancialCalculationTarget.initialValue: result.initialValue >= halfCent,
+    FinancialCalculationTarget.finalValue: result.finalValue >= halfCent,
+    FinancialCalculationTarget.interestRate: result.rate >= halfCent,
+    FinancialCalculationTarget.periods: result.periods >= 1,
   };
+
+  final displayable = calculated == null || displayableFields[calculated]!;
   if (!displayable) {
     return FailureResult<Failure, FinancialCalculation>(
       const ValidationFailure(

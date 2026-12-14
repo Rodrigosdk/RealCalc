@@ -17,11 +17,15 @@ const correctionIndexAllLabel = 'Todos';
 const correctionIndexNoResults = 'Nenhum índice encontrado';
 
 extension CorrectionGroupLabel on CorrectionGroup {
-  String get label => switch (this) {
-    CorrectionGroup.inflation => 'Inflação',
-    CorrectionGroup.interest => 'Juros',
-    CorrectionGroup.savings => 'Poupança',
-  };
+  String get label {
+    const labels = {
+      CorrectionGroup.inflation: 'Inflação',
+      CorrectionGroup.interest: 'Juros',
+      CorrectionGroup.savings: 'Poupança',
+    };
+
+    return labels[this]!;
+  }
 }
 
 Future<void> showCorrectionIndexPicker(
@@ -66,7 +70,9 @@ class CorrectionIndexPicker extends StatefulWidget {
   });
 
   @override
-  State<CorrectionIndexPicker> createState() => _CorrectionIndexPickerState();
+  State<CorrectionIndexPicker> createState() {
+    return _CorrectionIndexPickerState();
+  }
 }
 
 class _CorrectionIndexPickerState extends State<CorrectionIndexPicker> {
@@ -88,10 +94,11 @@ class _CorrectionIndexPickerState extends State<CorrectionIndexPicker> {
     super.dispose();
   }
 
-  bool _matches(CorrectionIndex index, String query) =>
-      query.isEmpty ||
-      foldForSearch(index.label).contains(query) ||
-      foldForSearch(index.source).contains(query);
+  bool _matches(CorrectionIndex index, String query) {
+    return query.isEmpty ||
+        foldForSearch(index.label).contains(query) ||
+        foldForSearch(index.source).contains(query);
+  }
 
   void _select(CorrectionIndex index) {
     widget.onSelected?.call(index);

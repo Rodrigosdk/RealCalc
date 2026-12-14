@@ -12,39 +12,45 @@ import 'package:real_calc/modules/financial_calculators/use_case/regular_deposit
 typedef _Calculate =
     Result<Failure, FinancialCalculation> Function(FinancialCalculation);
 
-double _shown(double value) => (value * 100).round() / 100;
+double _shown(double value) {
+  return (value * 100).round() / 100;
+}
 
-FinancialCalculation _asShown(FinancialCalculation value) =>
-    FinancialCalculation(
-      initialValue: _shown(value.initialValue),
-      rate: _shown(value.rate),
-      periods: value.periods,
-      finalValue: _shown(value.finalValue),
-    );
+FinancialCalculation _asShown(FinancialCalculation value) {
+  return FinancialCalculation(
+    initialValue: _shown(value.initialValue),
+    rate: _shown(value.rate),
+    periods: value.periods,
+    finalValue: _shown(value.finalValue),
+  );
+}
 
 FinancialCalculation _without(
   FinancialCalculation value,
   FinancialCalculationTarget field,
-) => FinancialCalculation(
-  initialValue: field == FinancialCalculationTarget.initialValue
-      ? 0
-      : value.initialValue,
-  rate: field == FinancialCalculationTarget.interestRate ? 0 : value.rate,
-  periods: field == FinancialCalculationTarget.periods ? 0 : value.periods,
-  finalValue: value.finalValue,
-);
+) {
+  return FinancialCalculation(
+    initialValue: field == FinancialCalculationTarget.initialValue
+        ? 0
+        : value.initialValue,
+    rate: field == FinancialCalculationTarget.interestRate ? 0 : value.rate,
+    periods: field == FinancialCalculationTarget.periods ? 0 : value.periods,
+    finalValue: value.finalValue,
+  );
+}
 
-bool _expectedError(ErrorMessages error) =>
-    error is AmbiguousPeriodsError ||
-    error is PaymentBelowInterestError ||
-    error == FinancingValidationMessage.noPositiveRate ||
-    error == FinancingValidationMessage.paymentAboveDebt ||
-    error == RegularDepositsValidationMessage.noPositiveRate ||
-    error == RegularDepositsValidationMessage.finalBelowFirstMonth ||
-    error == FutureValueValidationMessage.finalNotAboveInitial ||
-    error == FinancialCalculationValidationMessage.resultTooSmall ||
-    error == FinancialCalculationValidationMessage.resultOutOfRange ||
-    error == FinancialCalculationValidationMessage.invalidParameterCount;
+bool _expectedError(ErrorMessages error) {
+  return error is AmbiguousPeriodsError ||
+      error is PaymentBelowInterestError ||
+      error == FinancingValidationMessage.noPositiveRate ||
+      error == FinancingValidationMessage.paymentAboveDebt ||
+      error == RegularDepositsValidationMessage.noPositiveRate ||
+      error == RegularDepositsValidationMessage.finalBelowFirstMonth ||
+      error == FutureValueValidationMessage.finalNotAboveInitial ||
+      error == FinancialCalculationValidationMessage.resultTooSmall ||
+      error == FinancialCalculationValidationMessage.resultOutOfRange ||
+      error == FinancialCalculationValidationMessage.invalidParameterCount;
+}
 
 void main() {
   final calculators = <String, _Calculate>{
@@ -61,8 +67,9 @@ void main() {
     FinancialCalculationTarget.interestRate,
   ];
 
-  bool realistic(double value, double rate, int months) =>
-      value >= 1000 && rate <= 2 && months <= 360;
+  bool realistic(double value, double rate, int months) {
+    return value >= 1000 && rate <= 2 && months <= 360;
+  }
 
   for (final MapEntry(key: name, value: calculate) in calculators.entries) {
     test('$name: recalcular um campo a partir dos valores mostrados '

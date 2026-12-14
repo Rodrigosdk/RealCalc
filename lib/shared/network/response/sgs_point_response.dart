@@ -23,5 +23,7 @@ class SgsPointResponse {
   }
 
   @override
-  int get hashCode => Object.hash(data, valor);
+  int get hashCode {
+    return Object.hash(data, valor);
+  }
 }

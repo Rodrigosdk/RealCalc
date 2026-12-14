@@ -76,13 +76,7 @@ class SgsRepository implements ICorrectionSeriesRepository {
       _buildUrl(index, start, end),
     );
 
-    return response.fold(
-      (error) => FailureResult<ErrorMessages, List<SeriesPoint>>(error),
-      (data) {
-        final points = _parsePoints(data);
-        return SuccessResult<ErrorMessages, List<SeriesPoint>>(points);
-      },
-    );
+    return response.map(_parsePoints);
   }
 
   Future<Result<ErrorMessages, List<SeriesPoint>>> _getSeriesInDailyWindows({

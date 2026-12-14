@@ -76,7 +76,9 @@ class CalculatorFormView extends StatefulWidget {
   });
 
   @override
-  State<CalculatorFormView> createState() => _CalculatorFormViewState();
+  State<CalculatorFormView> createState() {
+    return _CalculatorFormViewState();
+  }
 }
 
 /// Dono dos `TextEditingController`: repassa cada edição ao

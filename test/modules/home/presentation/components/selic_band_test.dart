@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:real_calc/core/widgets/app_icon.dart';
 
-import '../../../../app_icon_finder.dart';
+import '../../../../common_test_utilities/app_icon_finder.dart';
 import 'package:real_calc/core/errors/messages.dart';
 import 'package:real_calc/core/themes/app_theme.dart';
 import 'package:real_calc/modules/home/presentation/components/selic_band.dart';
@@ -73,16 +73,17 @@ void main() {
     );
   }
 
-  SparklinePainter painter(WidgetTester tester) =>
-      tester
-              .widget<CustomPaint>(
-                find.descendant(
-                  of: find.byType(SelicBand),
-                  matching: find.byType(CustomPaint),
-                ),
-              )
-              .painter!
-          as SparklinePainter;
+  SparklinePainter painter(WidgetTester tester) {
+    return tester
+            .widget<CustomPaint>(
+              find.descendant(
+                of: find.byType(SelicBand),
+                matching: find.byType(CustomPaint),
+              ),
+            )
+            .painter!
+        as SparklinePainter;
+  }
 
   group('SelicBand', () {
     testWidgets('com dados: taxa, variação, gráfico e fonte', (tester) async {

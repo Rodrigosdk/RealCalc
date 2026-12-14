@@ -11,7 +11,9 @@ import 'use_cases/selic/selic_validation.dart';
 
 class MetricsModule extends Module {
   @override
-  List<Module> get imports => [CoreModule()];
+  List<Module> get imports {
+    return [CoreModule()];
+  }
 
   @override
   void binds(Injector i) {

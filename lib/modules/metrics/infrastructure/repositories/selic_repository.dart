@@ -32,14 +32,11 @@ class SelicRepository implements ISelicNetworkOnlyRepository {
       '$_endpoint/dados?formato=json&dataInicial=${_formatDate(dataInicial)}&dataFinal=${_formatDate(dataFinal)}',
     );
 
-    return response.fold(
-      (error) => FailureResult<ErrorMessages, List<SgsPointResponse>>(error),
-      (data) => SuccessResult<ErrorMessages, List<SgsPointResponse>>(
-        data
-            .whereType<Map<String, dynamic>>()
-            .map(SgsPointResponse.fromJson)
-            .toList(growable: false),
-      ),
+    return response.map(
+      (data) => data
+          .whereType<Map<String, dynamic>>()
+          .map(SgsPointResponse.fromJson)
+          .toList(growable: false),
     );
   }
 

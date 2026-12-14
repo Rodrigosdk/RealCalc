@@ -13,7 +13,9 @@ class FinancingFormCubit extends Cubit<FinancingFormState> {
   FinancingFormCubit() : super(FinancingFormState.initial());
 
   /// Snapshot atual dos campos, pra mandar pro FinancingCubit calcular.
-  FinancialCalculation get financing => state.financing;
+  FinancialCalculation get financing {
+    return state.financing;
+  }
 
   /// A pessoa editou um campo: o destaque de "calculado" deixa de valer.
   /// Texto igual ao do estado (a tela copiando o estado para o campo) não
@@ -46,16 +48,22 @@ class FinancingFormCubit extends Cubit<FinancingFormState> {
     _emit(state.texts, calculatedField: null);
   }
 
-  void clear() => _emit(const {}, calculatedField: null);
+  void clear() {
+    _emit(const {}, calculatedField: null);
+  }
 
-  String _decimal(double value) => value > 0 ? formatDecimalInput(value) : '';
+  String _decimal(double value) {
+    return value > 0 ? formatDecimalInput(value) : '';
+  }
 
   void _emit(
     Map<FinancialCalculationTarget, String> texts, {
     required FinancialCalculationTarget? calculatedField,
   }) {
-    bool isEmpty(FinancialCalculationTarget field) =>
-        (texts[field] ?? '').trim().isEmpty;
+    bool isEmpty(FinancialCalculationTarget field) {
+      return (texts[field] ?? '').trim().isEmpty;
+    }
+
     final emptyCount = FinancialCalculationTarget.values.where(isEmpty).length;
 
     InputFieldState stateFor(FinancialCalculationTarget field) {

@@ -16,6 +16,7 @@ class CorrectionFormInputFormatter implements ICorrectionFormInputFormatter {
   }
 
   @override
-  String defaultPercentage(CorrectionIndex index) =>
-      index == CorrectionIndex.cdi ? '100' : '';
+  String defaultPercentage(CorrectionIndex index) {
+    return index == CorrectionIndex.cdi ? '100' : '';
+  }
 }
