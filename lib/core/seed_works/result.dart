@@ -12,8 +12,6 @@ abstract class Result<L, R> {
 
   Result<L, R2> map<R2>(R2 Function(R success) onSuccess);
 
-  /// Encadeia uma operação que também pode falhar. Se este resultado já é uma
-  /// falha, ela é repassada e [onSuccess] não é chamado.
   Result<L, R2> flatMap<R2>(Result<L, R2> Function(R success) onSuccess) {
     return fold((error) => FailureResult<L, R2>(error), onSuccess);
   }
