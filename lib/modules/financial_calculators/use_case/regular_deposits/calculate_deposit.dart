@@ -29,8 +29,10 @@ class CalculateDeposit implements ICalculateDeposit {
   ) {
     final calculations = {
       FinancialCalculationTarget.finalValue: _calculateFinalValue,
-      FinancialCalculationTarget.interestRate: _calculateInterestRate,
-      FinancialCalculationTarget.periods: _calculateNumberOfPeriods,
+      FinancialCalculationTarget.interestRate: (FinancialCalculation params) {
+        return _verify.verifyRate(params).flatMap(_calculateInterestRate);
+      },
+      FinancialCalculationTarget.periods: _CalculatePeriods().execute,
       FinancialCalculationTarget.initialValue: _calculateDepositAmount,
     };
 
@@ -39,100 +41,105 @@ class CalculateDeposit implements ICalculateDeposit {
     ).flatMap((target) => calculations[target]!(params));
   }
 
+  /// Calcula o Valor Final (VF):
+  /// VF = D * (1 + i) * [ ((1 + i)^n - 1) / i ]
   Result<Failure, FinancialCalculation> _calculateFinalValue(
     FinancialCalculation params,
   ) {
-    final rate = params.rate / 100;
+    final d = params.initialValue;
+    final i = params.rate / 100;
+    final n = params.periods;
 
-    if (rate == 0) {
-      final calc = params.initialValue * params.periods;
-
+    if (i == 0) {
       return SuccessResult<Failure, FinancialCalculation>(
-        params.copyWith(finalValue: calc),
+        params.copyWith(finalValue: d * n),
       );
     }
 
-    final calc =
-        params.initialValue *
-        ((pow(1 + rate, params.periods) - 1) / rate) *
-        (1 + rate);
+    final vf = d * ((pow(1 + i, n) - 1) / i) * (1 + i);
 
     return SuccessResult<Failure, FinancialCalculation>(
-      params.copyWith(finalValue: calc.toDouble()),
+      params.copyWith(finalValue: vf),
     );
   }
 
+  /// Calcula o valor do Depósito (D):
+  /// D = VF / [ (1 + i) * ((1 + i)^n - 1) / i ]
   Result<Failure, FinancialCalculation> _calculateDepositAmount(
     FinancialCalculation params,
   ) {
-    final rate = params.rate / 100;
+    final vf = params.finalValue;
+    final i = params.rate / 100;
+    final n = params.periods;
 
-    if (rate == 0) {
-      final calc = params.finalValue / params.periods;
-
+    if (i == 0) {
       return SuccessResult<Failure, FinancialCalculation>(
-        params.copyWith(initialValue: calc),
+        params.copyWith(initialValue: vf / n),
       );
     }
 
-    final calc =
-        params.finalValue /
-        (((pow(1 + rate, params.periods) - 1) / rate) * (1 + rate));
+    final d = vf / (((pow(1 + i, n) - 1) / i) * (1 + i));
 
     return SuccessResult<Failure, FinancialCalculation>(
-      params.copyWith(initialValue: calc.toDouble()),
+      params.copyWith(initialValue: d),
     );
   }
 
-  Result<Failure, FinancialCalculation> _calculateNumberOfPeriods(
-    FinancialCalculation params,
-  ) {
-    final rate = params.rate / 100;
-    final deposit = params.initialValue;
-
-    if (rate == 0) {
-      return SuccessResult<Failure, FinancialCalculation>(
-        params.copyWith(periods: (params.finalValue / deposit).round()),
-      );
-    }
-
-    double periodsFor(double value) {
-      return log(value * rate / (deposit * (1 + rate)) + 1) / log(1 + rate);
-    }
-
-    return periodsFromMoney(
-      value: params.finalValue,
-      periodsFor: periodsFor,
-    ).flatMap(
-      (periods) =>
-          _verify.verifyCalculatedPeriods(params.copyWith(periods: periods)),
-    );
-  }
-
+  /// Calcula a Taxa de Juros (i):
+  /// VF = D * (1 + i) * [ ((1 + i)^n - 1) / i ]
   Result<Failure, FinancialCalculation> _calculateInterestRate(
     FinancialCalculation params,
   ) {
-    return _verify.verifyRate(params).flatMap((params) {
-      final deposit = params.initialValue;
-      final periods = params.periods;
-      final finalValue = params.finalValue;
+    final d = params.initialValue;
+    final n = params.periods;
+    final vf = params.finalValue;
 
-      double finalValueFor(double rate) {
-        return deposit * ((pow(1 + rate, periods) - 1) / rate) * (1 + rate);
-      }
+    // O valor final é sempre maior que d * (1 + i)^n, então a taxa fica abaixo
+    // da que faz só esse termo chegar ao valor final.
+    final upper = pow(vf / d, 1 / n).toDouble() - 1;
+    final i = solveIncreasing(
+      (i) => (d * ((pow(1 + i, n) - 1) / i) * (1 + i)) - vf,
+      0,
+      upper,
+    );
 
-      // O valor final é sempre maior que deposit * (1 + rate)^periods, então a
-      // taxa fica abaixo da que faz só esse termo chegar ao valor final.
-      final upper = pow(finalValue / deposit, 1 / periods) - 1;
-      final rate = solveIncreasing(
-        (rate) => finalValueFor(rate) - finalValue,
-        0,
-        upper.toDouble(),
-      );
+    return SuccessResult<Failure, FinancialCalculation>(
+      params.copyWith(rate: i * 100),
+    );
+  }
+}
+
+/// Calcula a quantidade de Meses (n):
+class _CalculatePeriods extends CalculateDeposit {
+  /// n = log(VF * i / (D * (1 + i)) + 1) / log(1 + i)
+  Result<Failure, FinancialCalculation> execute(FinancialCalculation params) {
+    if (params.rate == 0) {
+      final n = (params.finalValue / params.initialValue).round();
 
       return SuccessResult<Failure, FinancialCalculation>(
-        params.copyWith(rate: rate * 100),
+        params.copyWith(periods: n),
       );
-    });
+    }
+
+    return _withCalculatedPeriods(
+      params,
+    ).flatMap(_verify.verifyCalculatedPeriods);
+  }
+
+  Result<Failure, FinancialCalculation> _withCalculatedPeriods(
+    FinancialCalculation params,
+  ) {
+    return periodsFromMoney(
+      value: params.finalValue,
+      periodsFor: (value) => _periodsFor(params.copyWith(finalValue: value)),
+    ).map((periods) => params.copyWith(periods: periods));
+  }
+
+  double _periodsFor(FinancialCalculation params) {
+    final d = params.initialValue;
+    final i = params.rate / 100;
+    final vf = params.finalValue;
+
+    return log(vf * i / (d * (1 + i)) + 1) / log(1 + i);
   }
 }

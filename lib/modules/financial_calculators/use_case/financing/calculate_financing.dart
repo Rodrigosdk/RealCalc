@@ -33,8 +33,10 @@ class CalculateFinancing implements ICalculateFinancing {
   ) {
     final calculations = {
       FinancialCalculationTarget.finalValue: _calculatePayment,
-      FinancialCalculationTarget.interestRate: _calculateRate,
-      FinancialCalculationTarget.periods: _calculateMonths,
+      FinancialCalculationTarget.interestRate: (params) {
+        return _verify.verifyRate(params).flatMap(_calculateRate);
+      },
+      FinancialCalculationTarget.periods: _CalculateMonths().call,
       FinancialCalculationTarget.initialValue: _calculateInitialValue,
     };
 
@@ -59,56 +61,23 @@ class CalculateFinancing implements ICalculateFinancing {
     );
   }
 
-  /// Calcula a Taxa de Juros (j) por bisseção sobre a prestação p.
+  /// Calcula a Taxa de Juros (j):
+  /// p = q0 * [ j / (1 - (1 + j)^(-n)) ]
   Result<Failure, FinancialCalculation> _calculateRate(
     FinancialCalculation params,
   ) {
-    return _verify.verifyRate(params).flatMap((params) {
-      final q0 = params.initialValue;
-      final n = params.periods;
-      final p = params.finalValue;
-
-      double paymentFor(double j) {
-        return q0 * j / (1 - pow(1 + j, -n));
-      }
-
-      // A prestação é sempre maior que os juros do mês (q0 * j), então a taxa
-      // fica abaixo de p / q0.
-      final j = solveIncreasing((j) => paymentFor(j) - p, 0, p / q0);
-
-      return SuccessResult<Failure, FinancialCalculation>(
-        params.copyWith(rate: j * 100),
-      );
-    });
-  }
-
-  double _monthsFor(FinancialCalculation params) {
-    final j = params.rate / 100;
     final q0 = params.initialValue;
-    final payment = params.finalValue;
+    final n = params.periods;
+    final p = params.finalValue;
+    final j = solveIncreasing(
+      (j) => (q0 * j / (1 - pow(1 + j, -n))) - p,
+      0,
+      p / q0,
+    );
 
-    final firstMonthInterest = q0 * j;
-
-    return payment <= firstMonthInterest
-        ? double.infinity
-        : -log(1 - firstMonthInterest / payment) / log(1 + j);
-  }
-
-  /// Calcula a quantidade de Meses (n):
-  /// n = -log(1 - (q0 * j) / p) / log(1 + j)
-  Result<Failure, FinancialCalculation> _calculateMonths(
-    FinancialCalculation params,
-  ) {
-    return _verify.verifyMonths(params).flatMap((params) {
-      return periodsFromMoney(
-        value: params.finalValue,
-        periodsFor: (payment) =>
-            _monthsFor(params.copyWith(finalValue: payment)),
-      ).flatMap(
-        (months) =>
-            _verify.verifyCalculatedMonths(params.copyWith(periods: months)),
-      );
-    });
+    return SuccessResult<Failure, FinancialCalculation>(
+      params.copyWith(rate: j * 100),
+    );
   }
 
   /// Calcula o Valor Financiado (q0):
@@ -125,5 +94,38 @@ class CalculateFinancing implements ICalculateFinancing {
     return SuccessResult<Failure, FinancialCalculation>(
       params.copyWith(initialValue: q0),
     );
+  }
+}
+
+/// Calcula a quantidade de Meses (n):
+class _CalculateMonths extends CalculateFinancing {
+  /// n = -log(1 - (q0 * j) / p) / log(1 + j)
+  Result<Failure, FinancialCalculation> call(FinancialCalculation params) {
+    return _verify
+        .verifyMonths(params)
+        .flatMap(_withCalculatedMonths)
+        .flatMap(_verify.verifyCalculatedMonths);
+  }
+
+  /// Calcula os meses a partir do valor final e devolve os params atualizados.
+  Result<Failure, FinancialCalculation> _withCalculatedMonths(
+    FinancialCalculation params,
+  ) {
+    return periodsFromMoney(
+      value: params.finalValue,
+      periodsFor: (payment) => _monthsFor(params.copyWith(finalValue: payment)),
+    ).map((months) => params.copyWith(periods: months));
+  }
+
+  double _monthsFor(FinancialCalculation params) {
+    final j = params.rate / 100;
+    final q0 = params.initialValue;
+    final payment = params.finalValue;
+
+    final firstMonthInterest = q0 * j;
+
+    return payment <= firstMonthInterest
+        ? double.infinity
+        : -log(1 - firstMonthInterest / payment) / log(1 + j);
   }
 }
