@@ -228,4 +228,42 @@ void main() {
       }
     });
   });
+
+  group('CalculateFutureValue - bordas', () {
+    test('prazo de 1 mês calcula cada campo', () {
+      final finalValue = useCase.calculate(
+        FinancialCalculation(initialValue: 1000, rate: 2, periods: 1),
+      );
+      final initialValue = useCase.calculate(
+        FinancialCalculation(rate: 2, periods: 1, finalValue: 1020),
+      );
+      final rate = useCase.calculate(
+        FinancialCalculation(initialValue: 1000, periods: 1, finalValue: 1020),
+      );
+      final periods = useCase.calculate(
+        FinancialCalculation(initialValue: 1000, rate: 2, finalValue: 1020),
+      );
+
+      expect(finalValue.getOrNull()!.finalValue, closeTo(1020, 0.01));
+      expect(initialValue.getOrNull()!.initialValue, closeTo(1000, 0.01));
+      expect(rate.getOrNull()!.rate, closeTo(2, 1e-6));
+      expect(periods.getOrNull()!.periods, 1);
+    });
+
+    test('taxa de 0,01% ao mês rende pouco, mas rende', () {
+      final result = useCase.calculate(
+        FinancialCalculation(initialValue: 12000, rate: 0.01, periods: 12),
+      );
+
+      expect(result.getOrNull()!.finalValue, closeTo(12014.4079, 0.01));
+    });
+
+    test('valores de bilhões mantêm os centavos', () {
+      final result = useCase.calculate(
+        FinancialCalculation(initialValue: 500e9, rate: 1, periods: 12),
+      );
+
+      expect(result.getOrNull()!.finalValue, closeTo(563412515065.9849, 0.01));
+    });
+  });
 }
