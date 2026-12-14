@@ -121,4 +121,79 @@ void main() {
       }
     });
   }
+
+  group('Ida e volta sem arredondar', () {
+    // Valores em reais voltam com erro menor que um centavo; a taxa, em % ao
+    // mês, com erro menor que 1e-6; o prazo volta exato.
+    const moneyTolerance = 0.01;
+    const rateTolerance = 1e-6;
+
+    const values = [100.0, 1000.0, 250000.0, 1e6];
+    const rates = [0.01, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0];
+    const periods = [1, 2, 12, 60, 180, 360, 420];
+
+    for (final MapEntry(key: name, value: calculate) in calculators.entries) {
+      test('$name: cada campo volta ao valor original', () {
+        for (final value in values) {
+          for (final rate in rates) {
+            for (final months in periods) {
+              final reason = '$value, $rate%, $months meses';
+              final first = calculate(
+                FinancialCalculation(
+                  initialValue: value,
+                  rate: rate,
+                  periods: months,
+                ),
+              );
+              if (first.isError) {
+                expect(
+                  first.getErrorOrNull()!.message.single,
+                  FinancialCalculationValidationMessage.resultOutOfRange,
+                  reason: reason,
+                );
+                continue;
+              }
+              final original = first.getOrNull()!;
+
+              final initialValue = calculate(
+                _without(original, FinancialCalculationTarget.initialValue),
+              ).getOrNull()?.initialValue;
+              expect(
+                initialValue,
+                closeTo(value, moneyTolerance),
+                reason: reason,
+              );
+
+              final calculatedRate = calculate(
+                _without(original, FinancialCalculationTarget.interestRate),
+              ).getOrNull()?.rate;
+              expect(
+                calculatedRate,
+                closeTo(rate, rateTolerance),
+                reason: reason,
+              );
+
+              calculate(
+                _without(original, FinancialCalculationTarget.periods),
+              ).fold(
+                (failure) {
+                  final error = failure.message.single;
+                  expect(name, 'Financiamento', reason: reason);
+                  expect(error, isA<AmbiguousPeriodsError>(), reason: reason);
+                  expect(
+                    (error as AmbiguousPeriodsError).from,
+                    lessThanOrEqualTo(months),
+                    reason: reason,
+                  );
+                },
+                (result) {
+                  expect(result.periods, months, reason: reason);
+                },
+              );
+            }
+          }
+        }
+      });
+    }
+  });
 }
