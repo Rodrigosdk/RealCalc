@@ -57,5 +57,6 @@ BandStatement futureValueStatement({
   return statements[calculatedField]!();
 }
 
-String futureValueMissingFieldsMessage(Set<FinancialCalculationTarget> empty) =>
-    missingFieldsMessage(empty, futureValueFieldName);
+String futureValueMissingFieldsMessage(Set<FinancialCalculationTarget> empty) {
+  return missingFieldsMessage(empty, futureValueFieldName);
+}

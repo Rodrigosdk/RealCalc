@@ -11,8 +11,9 @@ class DioNetworkAdapter implements Network {
   DioNetworkAdapter(this._dio);
 
   @override
-  Future<Result<ErrorMessages, T>> get<T>(String url) =>
-      _request<T>(() => _dio.get(url));
+  Future<Result<ErrorMessages, T>> get<T>(String url) {
+    return _request<T>(() => _dio.get(url));
+  }
 
   /// Separa a falha em três tipos: sem conexão ou timeout
   /// ([ServerErrorMessages.connectionError]), resposta HTTP com erro

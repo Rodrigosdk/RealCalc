@@ -9,14 +9,16 @@ ValueCorrection correctionOf({
   double? original = 1000,
   double? adjusted = 1234.5678,
   double factor = 1.2345678,
-}) => ValueCorrectionBuilder.build(
-  initial: DateTime(2022),
-  end: DateTime(2025),
-  originalValue: original,
-  factor: factor,
-  adjustedValue: adjusted,
-  variation: (factor - 1) * 100,
-);
+}) {
+  return ValueCorrectionBuilder.build(
+    initial: DateTime(2022),
+    end: DateTime(2025),
+    originalValue: original,
+    factor: factor,
+    adjustedValue: adjusted,
+    variation: (factor - 1) * 100,
+  );
+}
 
 void main() {
   group('correctionResultSummary', () {

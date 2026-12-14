@@ -13,9 +13,13 @@ class SelicCubit extends Cubit<SelicState> {
 
   SelicCubit(this._useCase) : super(const SelicInitial());
 
-  Future<void> load() => _fetch(state.period);
+  Future<void> load() {
+    return _fetch(state.period);
+  }
 
-  Future<void> retry() => load();
+  Future<void> retry() {
+    return load();
+  }
 
   Future<void> changePeriod(SelicPeriod period) async {
     if (period == state.period) return;

@@ -64,8 +64,9 @@ void main() {
     return ((container.decoration! as BoxDecoration).border! as Border).bottom;
   }
 
-  TextStyle valueStyle(WidgetTester tester) =>
-      tester.widget<EditableText>(find.byType(EditableText)).style;
+  TextStyle valueStyle(WidgetTester tester) {
+    return tester.widget<EditableText>(find.byType(EditableText)).style;
+  }
 
   group('FieldRow', () {
     testWidgets('neutro: rótulo, segunda linha e linha hairline', (

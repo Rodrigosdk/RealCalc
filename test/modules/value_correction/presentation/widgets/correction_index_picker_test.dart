@@ -42,19 +42,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder row(CorrectionIndex index) => find.byKey(ValueKey(index.name));
-  Finder tab(String label) => find.byKey(ValueKey('tab-$label'));
+  Finder row(CorrectionIndex index) {
+    return find.byKey(ValueKey(index.name));
+  }
+
+  Finder tab(String label) {
+    return find.byKey(ValueKey('tab-$label'));
+  }
+
   final search = find.byType(TextField);
 
-  Future<void> scrollTo(WidgetTester tester, Finder finder) =>
-      tester.scrollUntilVisible(
-        finder,
-        200,
-        scrollable: find.descendant(
-          of: find.byType(ListView),
-          matching: find.byType(Scrollable),
-        ),
-      );
+  Future<void> scrollTo(WidgetTester tester, Finder finder) {
+    return tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      ),
+    );
+  }
 
   group('CorrectionIndexPicker', () {
     testWidgets('abre sobre o AppSheet com título, busca e abas', (

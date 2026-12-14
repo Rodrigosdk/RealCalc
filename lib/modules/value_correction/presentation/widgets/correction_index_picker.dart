@@ -70,7 +70,9 @@ class CorrectionIndexPicker extends StatefulWidget {
   });
 
   @override
-  State<CorrectionIndexPicker> createState() => _CorrectionIndexPickerState();
+  State<CorrectionIndexPicker> createState() {
+    return _CorrectionIndexPickerState();
+  }
 }
 
 class _CorrectionIndexPickerState extends State<CorrectionIndexPicker> {
@@ -92,10 +94,11 @@ class _CorrectionIndexPickerState extends State<CorrectionIndexPicker> {
     super.dispose();
   }
 
-  bool _matches(CorrectionIndex index, String query) =>
-      query.isEmpty ||
-      foldForSearch(index.label).contains(query) ||
-      foldForSearch(index.source).contains(query);
+  bool _matches(CorrectionIndex index, String query) {
+    return query.isEmpty ||
+        foldForSearch(index.label).contains(query) ||
+        foldForSearch(index.source).contains(query);
+  }
 
   void _select(CorrectionIndex index) {
     widget.onSelected?.call(index);

@@ -155,7 +155,10 @@ void main() {
       await pump(tester, size: const Size(360, 640));
       await open(tester);
 
-      Rect understood() => tester.getRect(find.text('Entendi'));
+      Rect understood() {
+        return tester.getRect(find.text('Entendi'));
+      }
+
       expect(understood().bottom, lessThanOrEqualTo(640));
 
       final scrollable = find.descendant(
@@ -205,10 +208,12 @@ void main() {
 
   group('Metodologia da Correção', () {
     const methodology = Methodology.correction;
-    Finder scrollable() => find.descendant(
-      of: find.byType(AppSheet),
-      matching: find.byType(Scrollable),
-    );
+    Finder scrollable() {
+      return find.descendant(
+        of: find.byType(AppSheet),
+        matching: find.byType(Scrollable),
+      );
+    }
 
     testWidgets('vem depois da fórmula, com título e todos os blocos', (
       tester,
@@ -307,11 +312,15 @@ void main() {
   });
 
   group('HelpContent', () {
-    double price(double v, double i, int n) => v * i / (1 - pow(1 + i, -n));
+    double price(double v, double i, int n) {
+      return v * i / (1 - pow(1 + i, -n));
+    }
 
-    String money(num value) => formatCents(
-      toCents(value.toDouble()),
-    ).replaceAll(String.fromCharCode(0xA0), ' ');
+    String money(num value) {
+      return formatCents(
+        toCents(value.toDouble()),
+      ).replaceAll(String.fromCharCode(0xA0), ' ');
+    }
 
     test('os exemplos batem com as fórmulas', () {
       expect(HelpContent.financing.exampleResult, money(price(2500, 0.02, 12)));

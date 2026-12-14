@@ -75,7 +75,9 @@ class _MetricView extends StatelessWidget {
     required this.onRetry,
   });
 
-  String get _rate => '${_rateFormat.format(metric.anualRate)}%';
+  String get _rate {
+    return '${_rateFormat.format(metric.anualRate)}%';
+  }
 
   String get _variation {
     final change = metric.variationPercent.abs();
@@ -89,7 +91,10 @@ class _MetricView extends StatelessWidget {
     if (date == null || DateUtils.isSameDay(date, today)) {
       return 'atualizada hoje';
     }
-    String two(int value) => value.toString().padLeft(2, '0');
+    String two(int value) {
+      return value.toString().padLeft(2, '0');
+    }
+
     return 'atualizada em ${two(date.day)}/${two(date.month)}';
   }
 
@@ -362,7 +367,9 @@ class _Skeleton extends StatefulWidget {
   const _Skeleton();
 
   @override
-  State<_Skeleton> createState() => _SkeletonState();
+  State<_Skeleton> createState() {
+    return _SkeletonState();
+  }
 }
 
 class _SkeletonState extends State<_Skeleton>
@@ -400,14 +407,16 @@ class _SkeletonState extends State<_Skeleton>
           final color = Colors.white.withValues(
             alpha: 0.10 + 0.10 * _controller.value,
           );
-          Widget block(double width, double height) => Container(
-            width: width,
-            height: height,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(6),
-            ),
-          );
+          Widget block(double width, double height) {
+            return Container(
+              width: width,
+              height: height,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(6),
+              ),
+            );
+          }
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,

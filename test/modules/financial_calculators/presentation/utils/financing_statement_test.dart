@@ -21,11 +21,13 @@ void main() {
   BandStatement statement(
     Set<FinancialCalculationTarget> empty, {
     FinancialCalculationTarget? calculated,
-  }) => financingStatement(
-    emptyFields: empty,
-    values: calculated == null ? FinancialCalculation() : solved,
-    calculatedField: calculated,
-  );
+  }) {
+    return financingStatement(
+      emptyFields: empty,
+      values: calculated == null ? FinancialCalculation() : solved,
+      calculatedField: calculated,
+    );
+  }
 
   group('financingStatement', () {
     test('inicial', () {

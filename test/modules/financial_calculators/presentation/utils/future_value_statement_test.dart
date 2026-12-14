@@ -17,16 +17,20 @@ void main() {
     finalValue: 2774.947,
   );
   final nbsp = String.fromCharCode(0xA0);
-  String money(String value) => 'R\$$nbsp$value';
+  String money(String value) {
+    return 'R\$$nbsp$value';
+  }
 
   BandStatement statement(
     Set<FinancialCalculationTarget> empty, {
     FinancialCalculationTarget? calculated,
-  }) => futureValueStatement(
-    emptyFields: empty,
-    values: calculated == null ? FinancialCalculation() : solved,
-    calculatedField: calculated,
-  );
+  }) {
+    return futureValueStatement(
+      emptyFields: empty,
+      values: calculated == null ? FinancialCalculation() : solved,
+      calculatedField: calculated,
+    );
+  }
 
   group('futureValueStatement', () {
     test('valor futuro calculado', () {

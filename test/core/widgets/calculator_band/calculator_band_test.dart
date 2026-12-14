@@ -76,8 +76,9 @@ void main() {
     );
   }
 
-  double valueFontSize(WidgetTester tester, String value) =>
-      tester.widget<Text>(find.text(value)).style!.fontSize!;
+  double valueFontSize(WidgetTester tester, String value) {
+    return tester.widget<Text>(find.text(value)).style!.fontSize!;
+  }
 
   group('CalculatorBand', () {
     testWidgets('a frase muda entre inicial, pergunta, resposta e aviso', (

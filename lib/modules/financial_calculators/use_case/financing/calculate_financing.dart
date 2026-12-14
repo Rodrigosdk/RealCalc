@@ -68,7 +68,9 @@ class CalculateFinancing implements ICalculateFinancing {
       final n = params.periods;
       final p = params.finalValue;
 
-      double paymentFor(double j) => q0 * j / (1 - pow(1 + j, -n));
+      double paymentFor(double j) {
+        return q0 * j / (1 - pow(1 + j, -n));
+      }
 
       // A prestação é sempre maior que os juros do mês (q0 * j), então a taxa
       // fica abaixo de p / q0.

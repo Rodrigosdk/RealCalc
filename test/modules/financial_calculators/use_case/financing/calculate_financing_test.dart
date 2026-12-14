@@ -108,8 +108,13 @@ void main() {
   });
 
   group('CalculateFinancing - prazo sem solução', () {
-    FinancialCalculation withoutTerm(double payment) =>
-        FinancialCalculation(initialValue: 10000, rate: 2, finalValue: payment);
+    FinancialCalculation withoutTerm(double payment) {
+      return FinancialCalculation(
+        initialValue: 10000,
+        rate: 2,
+        finalValue: payment,
+      );
+    }
 
     test('prestação menor que os juros do primeiro mês devolve erro', () {
       final result = useCase.calculate(withoutTerm(100));

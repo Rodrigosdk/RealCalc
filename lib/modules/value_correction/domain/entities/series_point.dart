@@ -17,6 +17,7 @@ class SeriesPoint {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(date.year, date.month, date.day, value, periodEnd);
+  int get hashCode {
+    return Object.hash(date.year, date.month, date.day, value, periodEnd);
+  }
 }

@@ -56,5 +56,6 @@ BandStatement financingStatement({
   return statements[calculatedField]!();
 }
 
-String financingMissingFieldsMessage(Set<FinancialCalculationTarget> empty) =>
-    missingFieldsMessage(empty, financingFieldName);
+String financingMissingFieldsMessage(Set<FinancialCalculationTarget> empty) {
+  return missingFieldsMessage(empty, financingFieldName);
+}

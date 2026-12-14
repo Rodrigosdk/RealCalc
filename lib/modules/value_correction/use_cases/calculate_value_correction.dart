@@ -92,8 +92,11 @@ class CalculateValueCorrection implements ICalculateValueCorrection {
     return calculations[type]!();
   }
 
-  double? _calculateAdjustedValue(double? originalValue, double factor) =>
-      originalValue == null ? null : originalValue * factor;
+  double? _calculateAdjustedValue(double? originalValue, double factor) {
+    return originalValue == null ? null : originalValue * factor;
+  }
 
-  double _calculateVariation(double factor) => (factor - 1) * 100;
+  double _calculateVariation(double factor) {
+    return (factor - 1) * 100;
+  }
 }

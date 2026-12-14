@@ -72,8 +72,9 @@ class CalculateFutureValue implements ICalculateFutureValue {
     FinancialCalculation params,
   ) {
     final growth = log(1 + params.rate / 100);
-    double periodsFor(double value) =>
-        log(value / params.initialValue) / growth;
+    double periodsFor(double value) {
+      return log(value / params.initialValue) / growth;
+    }
 
     return periodsFromMoney(
       value: params.finalValue,

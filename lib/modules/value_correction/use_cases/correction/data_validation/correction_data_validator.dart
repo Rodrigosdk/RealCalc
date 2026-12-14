@@ -13,8 +13,9 @@ class CorrectionDataValidator implements ICorrectionDataValidator {
   CorrectionDataValidator(this._paramsValidation);
 
   @override
-  Failure? validateParams(ValueCorrection params) =>
-      _paramsValidation.validate(params).getErrorOrNull();
+  Failure? validateParams(ValueCorrection params) {
+    return _paramsValidation.validate(params).getErrorOrNull();
+  }
 
   @override
   Failure? validateSeriesAvailability({
@@ -38,9 +39,12 @@ class CorrectionDataValidator implements ICorrectionDataValidator {
     );
   }
 
-  bool _isTaxaLegal(int index) => index == CorrectionIndex.taxaLegal.sgsCode;
+  bool _isTaxaLegal(int index) {
+    return index == CorrectionIndex.taxaLegal.sgsCode;
+  }
 
-  bool _isSavings(int index) =>
-      index == CorrectionIndex.poupancaNova.sgsCode ||
-      index == CorrectionIndex.poupancaVelha.sgsCode;
+  bool _isSavings(int index) {
+    return index == CorrectionIndex.poupancaNova.sgsCode ||
+        index == CorrectionIndex.poupancaVelha.sgsCode;
+  }
 }

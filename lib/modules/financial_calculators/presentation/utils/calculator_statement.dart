@@ -15,11 +15,17 @@ typedef FieldName = String Function(FinancialCalculationTarget field);
 
 final _money = NumberFormat('#,##0.00', 'pt_BR');
 
-String moneyValue(double value) => _money.format(toCents(value) / 100);
+String moneyValue(double value) {
+  return _money.format(toCents(value) / 100);
+}
 
-String money(double value) => formatCents(toCents(value));
+String money(double value) {
+  return formatCents(toCents(value));
+}
 
-String months(int count) => count == 1 ? '1 mês' : '$count meses';
+String months(int count) {
+  return count == 1 ? '1 mês' : '$count meses';
+}
 
 BandStatement pendingStatement(
   Set<FinancialCalculationTarget> emptyFields,

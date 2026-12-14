@@ -39,6 +39,7 @@ Result<Failure, FinancialCalculationTarget> detectCompoundInterestTarget(
 
 /// Campo que o cálculo preencheu. Usado depois de um cálculo com sucesso, quando
 /// há exatamente um campo vazio e a detecção acima nunca falha.
-FinancialCalculationTarget calculatedFieldOf(FinancialCalculation params) =>
-    detectCompoundInterestTarget(params).getOrNull() ??
-    FinancialCalculationTarget.finalValue;
+FinancialCalculationTarget calculatedFieldOf(FinancialCalculation params) {
+  return detectCompoundInterestTarget(params).getOrNull() ??
+      FinancialCalculationTarget.finalValue;
+}

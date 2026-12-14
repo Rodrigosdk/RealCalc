@@ -30,28 +30,36 @@ class FinancingFormState {
     );
   }
 
-  InputFieldState stateOf(FinancialCalculationTarget field) =>
-      fieldStates[field] ?? InputFieldState.neutral;
+  InputFieldState stateOf(FinancialCalculationTarget field) {
+    return fieldStates[field] ?? InputFieldState.neutral;
+  }
 
-  String textOf(FinancialCalculationTarget field) => texts[field] ?? '';
+  String textOf(FinancialCalculationTarget field) {
+    return texts[field] ?? '';
+  }
 
-  bool isEmpty(FinancialCalculationTarget field) =>
-      textOf(field).trim().isEmpty;
+  bool isEmpty(FinancialCalculationTarget field) {
+    return textOf(field).trim().isEmpty;
+  }
 
-  Set<FinancialCalculationTarget> get emptyFields => {
-    for (final field in FinancialCalculationTarget.values)
-      if (isEmpty(field)) field,
-  };
+  Set<FinancialCalculationTarget> get emptyFields {
+    return {
+      for (final field in FinancialCalculationTarget.values)
+        if (isEmpty(field)) field,
+    };
+  }
 
   /// Snapshot dos campos, pra mandar pro cubit de cálculo.
-  FinancialCalculation get financing => FinancialCalculation(
-    initialValue: _parseDecimal(
-      textOf(FinancialCalculationTarget.initialValue),
-    ),
-    periods: int.tryParse(textOf(FinancialCalculationTarget.periods)) ?? 0,
-    rate: _parseDecimal(textOf(FinancialCalculationTarget.interestRate)),
-    finalValue: _parseDecimal(textOf(FinancialCalculationTarget.finalValue)),
-  );
+  FinancialCalculation get financing {
+    return FinancialCalculation(
+      initialValue: _parseDecimal(
+        textOf(FinancialCalculationTarget.initialValue),
+      ),
+      periods: int.tryParse(textOf(FinancialCalculationTarget.periods)) ?? 0,
+      rate: _parseDecimal(textOf(FinancialCalculationTarget.interestRate)),
+      finalValue: _parseDecimal(textOf(FinancialCalculationTarget.finalValue)),
+    );
+  }
 
   static double _parseDecimal(String text) {
     final cleaned = text.replaceAll('.', '').replaceAll(',', '.');

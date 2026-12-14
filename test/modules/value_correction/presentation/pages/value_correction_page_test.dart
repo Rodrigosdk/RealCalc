@@ -31,7 +31,9 @@ class FakeSharer implements ResultSharer {
   final shared = <String>[];
 
   @override
-  Future<void> share(String text, {Rect? origin}) async => shared.add(text);
+  Future<void> share(String text, {Rect? origin}) async {
+    return shared.add(text);
+  }
 }
 
 void main() {
@@ -89,12 +91,16 @@ void main() {
     );
   }
 
-  Finder inBand(String text) => find.descendant(
-    of: find.byType(CalculatorBand),
-    matching: find.text(text),
-  );
+  Finder inBand(String text) {
+    return find.descendant(
+      of: find.byType(CalculatorBand),
+      matching: find.text(text),
+    );
+  }
 
-  Finder row(ValueCorrectionField field) => find.byKey(ValueKey(field));
+  Finder row(ValueCorrectionField field) {
+    return find.byKey(ValueKey(field));
+  }
 
   Future<void> fillExample(WidgetTester tester, {bool withValue = true}) async {
     formCubit.changed(ValueCorrectionField.initialDate, '12/2001');
@@ -117,9 +123,12 @@ void main() {
       formCubit.setIndex(CorrectionIndex.cdi);
       await tester.pumpAndSettle();
 
-      TextField field(ValueCorrectionField key) => tester.widget<TextField>(
-        find.descendant(of: row(key), matching: find.byType(TextField)),
-      );
+      TextField field(ValueCorrectionField key) {
+        return tester.widget<TextField>(
+          find.descendant(of: row(key), matching: find.byType(TextField)),
+        );
+      }
+
       expect(
         field(ValueCorrectionField.initialDate).controller!.text,
         '01/12/2001',

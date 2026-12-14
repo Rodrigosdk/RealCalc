@@ -8,12 +8,14 @@ void main() {
     double initialValue = 1000,
     double rate = 1,
     double finalValue = 1126.83,
-  }) => FinancialCalculation(
-    initialValue: initialValue,
-    rate: rate,
-    periods: 12,
-    finalValue: finalValue,
-  );
+  }) {
+    return FinancialCalculation(
+      initialValue: initialValue,
+      rate: rate,
+      periods: 12,
+      finalValue: finalValue,
+    );
+  }
 
   void expectOutOfRange(FinancialCalculation value) {
     expect(

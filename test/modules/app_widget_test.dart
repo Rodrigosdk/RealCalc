@@ -44,8 +44,11 @@ void main() {
 
         // O tema fica no mesmo teste: o Modular não reinicializa bem dois
         // ModularApp no mesmo arquivo.
-        ThemeMode appThemeMode() =>
-            tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+        ThemeMode appThemeMode() {
+          return tester
+              .widget<MaterialApp>(find.byType(MaterialApp))
+              .themeMode!;
+        }
 
         expect(appThemeMode(), ThemeMode.system);
 

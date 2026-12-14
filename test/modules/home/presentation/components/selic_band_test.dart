@@ -73,16 +73,17 @@ void main() {
     );
   }
 
-  SparklinePainter painter(WidgetTester tester) =>
-      tester
-              .widget<CustomPaint>(
-                find.descendant(
-                  of: find.byType(SelicBand),
-                  matching: find.byType(CustomPaint),
-                ),
-              )
-              .painter!
-          as SparklinePainter;
+  SparklinePainter painter(WidgetTester tester) {
+    return tester
+            .widget<CustomPaint>(
+              find.descendant(
+                of: find.byType(SelicBand),
+                matching: find.byType(CustomPaint),
+              ),
+            )
+            .painter!
+        as SparklinePainter;
+  }
 
   group('SelicBand', () {
     testWidgets('com dados: taxa, variação, gráfico e fonte', (tester) async {

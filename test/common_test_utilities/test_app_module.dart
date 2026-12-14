@@ -35,5 +35,7 @@ class AppModuleTest extends Module {
   }
 
   @override
-  void routes(RouteManager r) => AppModule().routes(r);
+  void routes(RouteManager r) {
+    AppModule().routes(r);
+  }
 }

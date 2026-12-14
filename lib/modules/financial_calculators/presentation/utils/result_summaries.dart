@@ -73,7 +73,9 @@ ResultSummary futureValueResultSummary(FinancialCalculation calculation) {
   );
 }
 
-ResultDetailLine _annualRateLine(double monthlyPercent) => ResultDetailLine(
-  'Taxa anual equivalente',
-  '${formatPercent(annualEquivalentRate(monthlyPercent))} a.a.',
-);
+ResultDetailLine _annualRateLine(double monthlyPercent) {
+  return ResultDetailLine(
+    'Taxa anual equivalente',
+    '${formatPercent(annualEquivalentRate(monthlyPercent))} a.a.',
+  );
+}

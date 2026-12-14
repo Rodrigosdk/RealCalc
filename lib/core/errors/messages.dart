@@ -146,8 +146,9 @@ class SeriesUnavailableError implements ErrorMessages {
   final DateTime lastAvailableMonth;
 
   @override
-  String get message =>
-      'A série não possui dados para o período solicitado. O último mês disponível é ${_formatMonth(lastAvailableMonth)}.';
+  String get message {
+    return 'A série não possui dados para o período solicitado. O último mês disponível é ${_formatMonth(lastAvailableMonth)}.';
+  }
 
   static String _formatMonth(DateTime date) {
     return '${date.month.toString().padLeft(2, '0')}/${date.year}';
@@ -160,10 +161,11 @@ class PaymentBelowInterestError implements ErrorMessages {
   final double firstMonthInterest;
 
   @override
-  String get message =>
-      'Com essa prestação, a dívida nunca é quitada: ela precisa ser maior '
-      'que os juros do primeiro mês, de '
-      '${formatCents(toCents(firstMonthInterest))}.';
+  String get message {
+    return 'Com essa prestação, a dívida nunca é quitada: ela precisa ser maior '
+        'que os juros do primeiro mês, de '
+        '${formatCents(toCents(firstMonthInterest))}.';
+  }
 }
 
 class AmbiguousPeriodsError implements ErrorMessages {
@@ -172,8 +174,9 @@ class AmbiguousPeriodsError implements ErrorMessages {
   final int from;
 
   @override
-  String get message =>
-      'Com esses valores, qualquer prazo a partir de $from meses dá o mesmo '
-      'resultado em centavos, então não dá para descobrir o prazo. Informe o '
-      'prazo para descobrir outro campo.';
+  String get message {
+    return 'Com esses valores, qualquer prazo a partir de $from meses dá o mesmo '
+        'resultado em centavos, então não dá para descobrir o prazo. Informe o '
+        'prazo para descobrir outro campo.';
+  }
 }

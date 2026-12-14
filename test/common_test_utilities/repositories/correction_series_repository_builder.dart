@@ -14,7 +14,9 @@ typedef SeriesResult = Result<ErrorMessages, List<SeriesPoint>>;
 class CorrectionSeriesRepositoryBuilder {
   final _mock = MockCorrectionSeriesRepository();
 
-  ICorrectionSeriesRepository build() => _mock;
+  ICorrectionSeriesRepository build() {
+    return _mock;
+  }
 
   /// Sem [index], [start] ou [end], responde a qualquer valor.
   void returns(
@@ -22,15 +24,21 @@ class CorrectionSeriesRepositoryBuilder {
     CorrectionIndex? index,
     DateTime? start,
     DateTime? end,
-  }) => when(() => _getSeries(index: index, start: start, end: end)).thenAnswer(
-    (_) async => SuccessResult<ErrorMessages, List<SeriesPoint>>(series),
-  );
+  }) {
+    when(() => _getSeries(index: index, start: start, end: end)).thenAnswer(
+      (_) async => SuccessResult<ErrorMessages, List<SeriesPoint>>(series),
+    );
+  }
 
-  void fails(ErrorMessages error) => when(_getSeries).thenAnswer(
-    (_) async => FailureResult<ErrorMessages, List<SeriesPoint>>(error),
-  );
+  void fails(ErrorMessages error) {
+    when(_getSeries).thenAnswer(
+      (_) async => FailureResult<ErrorMessages, List<SeriesPoint>>(error),
+    );
+  }
 
-  void throws(Object error) => when(_getSeries).thenThrow(error);
+  void throws(Object error) {
+    when(_getSeries).thenThrow(error);
+  }
 
   /// Cada chamada fica pendente até o teste completá-la.
   List<Completer<SeriesResult>> returnsPending() {
@@ -43,17 +51,23 @@ class CorrectionSeriesRepositoryBuilder {
     return pending;
   }
 
-  void verifyCalled(int times) => verify(_getSeries).called(times);
+  void verifyCalled(int times) {
+    verify(_getSeries).called(times);
+  }
 
-  void verifyNeverCalled() => verifyNever(_getSeries);
+  void verifyNeverCalled() {
+    verifyNever(_getSeries);
+  }
 
   Future<SeriesResult> _getSeries({
     CorrectionIndex? index,
     DateTime? start,
     DateTime? end,
-  }) => _mock.getSeries(
-    index: index ?? any(named: 'index'),
-    start: start ?? any(named: 'start'),
-    end: end ?? any(named: 'end'),
-  );
+  }) {
+    return _mock.getSeries(
+      index: index ?? any(named: 'index'),
+      start: start ?? any(named: 'start'),
+      end: end ?? any(named: 'end'),
+    );
+  }
 }

@@ -18,17 +18,19 @@ void main() {
 
   tearDown(() => cubit.close());
 
-  Widget app() => BlocProvider.value(
-    value: cubit,
-    child: BlocBuilder<ThemeCubit, ThemeMode>(
-      builder: (context, mode) => MaterialApp(
-        theme: ThemeData.light(),
-        darkTheme: ThemeData.dark(),
-        themeMode: mode,
-        home: const Scaffold(body: Center(child: ThemeToggleButton())),
+  Widget app() {
+    return BlocProvider.value(
+      value: cubit,
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, mode) => MaterialApp(
+          theme: ThemeData.light(),
+          darkTheme: ThemeData.dark(),
+          themeMode: mode,
+          home: const Scaffold(body: Center(child: ThemeToggleButton())),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   group('ThemeToggleButton', () {
     testWidgets('no escuro mostra o sol e o rótulo para o modo claro', (

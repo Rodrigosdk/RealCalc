@@ -147,10 +147,12 @@ void main() {
       DecimalInputFormatter formatter,
       String old,
       String typed,
-    ) => formatter.formatEditUpdate(
-      TextEditingValue(text: old),
-      TextEditingValue(text: typed),
-    );
+    ) {
+      return formatter.formatEditUpdate(
+        TextEditingValue(text: old),
+        TextEditingValue(text: typed),
+      );
+    }
 
     test('money aceita até 999.999.999.999,99 e ignora o dígito seguinte', () {
       final formatter = DecimalInputFormatter.money();

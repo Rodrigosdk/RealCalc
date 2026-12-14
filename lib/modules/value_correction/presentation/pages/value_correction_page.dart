@@ -55,7 +55,9 @@ class ValueCorrectionPage extends StatefulWidget {
   });
 
   @override
-  State<ValueCorrectionPage> createState() => _ValueCorrectionPageState();
+  State<ValueCorrectionPage> createState() {
+    return _ValueCorrectionPageState();
+  }
 }
 
 class _ValueCorrectionPageState extends State<ValueCorrectionPage> {
@@ -104,11 +106,13 @@ class _ValueCorrectionPageState extends State<ValueCorrectionPage> {
     }
   }
 
-  ValueCorrectionFormCubit get _form =>
-      BlocProvider.of<ValueCorrectionFormCubit>(context);
+  ValueCorrectionFormCubit get _form {
+    return BlocProvider.of<ValueCorrectionFormCubit>(context);
+  }
 
-  ValueCorrectionCubit get _calculation =>
-      BlocProvider.of<ValueCorrectionCubit>(context);
+  ValueCorrectionCubit get _calculation {
+    return BlocProvider.of<ValueCorrectionCubit>(context);
+  }
 
   _Inputs get _inputs {
     final state = _form.state;

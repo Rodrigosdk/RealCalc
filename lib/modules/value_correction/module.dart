@@ -36,7 +36,9 @@ import 'use_cases/i_calculate_value_correction.dart';
 
 class ValueCorrectionModule extends Module {
   @override
-  List<Module> get imports => [CoreModule()];
+  List<Module> get imports {
+    return [CoreModule()];
+  }
 
   @override
   void binds(Injector i) {

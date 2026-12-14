@@ -4,8 +4,9 @@ import 'i_correction_period_series_filter.dart';
 
 class CorrectionPeriodSeriesFilter implements ICorrectionPeriodSeriesFilter {
   @override
-  DateTime normalizeDate(DateTime date) =>
-      DateTime(date.year, date.month, date.day);
+  DateTime normalizeDate(DateTime date) {
+    return DateTime(date.year, date.month, date.day);
+  }
 
   @override
   List<SeriesPoint> filter({

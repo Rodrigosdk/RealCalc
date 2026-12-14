@@ -32,7 +32,9 @@ void main() {
     verify(() => dio.get<dynamic>('/selic')).called(1);
   });
 
-  RequestOptions options() => RequestOptions(path: '/selic');
+  RequestOptions options() {
+    return RequestOptions(path: '/selic');
+  }
 
   Future<ErrorMessages?> failWith(Object error) async {
     when(() => dio.get<dynamic>('/selic')).thenThrow(error);

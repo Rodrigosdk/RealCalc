@@ -118,12 +118,14 @@ void main() {
     });
 
     test('sem total positivo ou com parte negativa, não há barra', () {
-      ResultComposition? of(int own, int other) => ResultComposition.fromCents(
-        ownLabel: 'a',
-        ownCents: own,
-        otherLabel: 'b',
-        otherCents: other,
-      );
+      ResultComposition? of(int own, int other) {
+        return ResultComposition.fromCents(
+          ownLabel: 'a',
+          ownCents: own,
+          otherLabel: 'b',
+          otherCents: other,
+        );
+      }
 
       expect(of(0, 0), isNull);
       expect(of(1000, -50), isNull);

@@ -96,8 +96,9 @@ class CalculateDeposit implements ICalculateDeposit {
       );
     }
 
-    double periodsFor(double value) =>
-        log(value * rate / (deposit * (1 + rate)) + 1) / log(1 + rate);
+    double periodsFor(double value) {
+      return log(value * rate / (deposit * (1 + rate)) + 1) / log(1 + rate);
+    }
 
     return periodsFromMoney(
       value: params.finalValue,
@@ -116,8 +117,9 @@ class CalculateDeposit implements ICalculateDeposit {
       final periods = params.periods;
       final finalValue = params.finalValue;
 
-      double finalValueFor(double rate) =>
-          deposit * ((pow(1 + rate, periods) - 1) / rate) * (1 + rate);
+      double finalValueFor(double rate) {
+        return deposit * ((pow(1 + rate, periods) - 1) / rate) * (1 + rate);
+      }
 
       // O valor final é sempre maior que deposit * (1 + rate)^periods, então a
       // taxa fica abaixo da que faz só esse termo chegar ao valor final.

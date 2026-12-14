@@ -18,8 +18,9 @@ class _FakeSharer implements ResultSharer {
   final shared = <(String, Rect?)>[];
 
   @override
-  Future<void> share(String text, {Rect? origin}) async =>
-      shared.add((text, origin));
+  Future<void> share(String text, {Rect? origin}) async {
+    return shared.add((text, origin));
+  }
 }
 
 void main() {
@@ -66,7 +67,9 @@ void main() {
     );
   }
 
-  Finder row(FinancialCalculationTarget field) => find.byKey(ValueKey(field));
+  Finder row(FinancialCalculationTarget field) {
+    return find.byKey(ValueKey(field));
+  }
 
   Future<void> type(
     WidgetTester tester,
@@ -86,10 +89,12 @@ void main() {
     await type(tester, FinancialCalculationTarget.interestRate, '200');
   }
 
-  Finder inBand(String text) => find.descendant(
-    of: find.byType(CalculatorBand),
-    matching: find.text(text),
-  );
+  Finder inBand(String text) {
+    return find.descendant(
+      of: find.byType(CalculatorBand),
+      matching: find.text(text),
+    );
+  }
 
   group('FinancingPage', () {
     testWidgets('monta faixa, lista de campos e barra de ações', (

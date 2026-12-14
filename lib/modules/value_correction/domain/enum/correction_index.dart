@@ -157,22 +157,30 @@ enum CorrectionIndex {
   final DateGranularity granularity;
   final int fromYear, fromMonth, fromDay;
 
-  DateTime get availableFrom => DateTime(fromYear, fromMonth, fromDay);
+  DateTime get availableFrom {
+    return DateTime(fromYear, fromMonth, fromDay);
+  }
 
-  DateTime get minimumInputDate => granularity == DateGranularity.month
-      ? DateTime(fromYear, fromMonth)
-      : availableFrom;
+  DateTime get minimumInputDate {
+    return granularity == DateGranularity.month
+        ? DateTime(fromYear, fromMonth)
+        : availableFrom;
+  }
 
-  String get availableFromInputLabel => granularity == DateGranularity.month
-      ? '${fromMonth.toString().padLeft(2, '0')}/$fromYear'
-      : '${fromDay.toString().padLeft(2, '0')}/'
-            '${fromMonth.toString().padLeft(2, '0')}/$fromYear';
+  String get availableFromInputLabel {
+    return granularity == DateGranularity.month
+        ? '${fromMonth.toString().padLeft(2, '0')}/$fromYear'
+        : '${fromDay.toString().padLeft(2, '0')}/'
+              '${fromMonth.toString().padLeft(2, '0')}/$fromYear';
+  }
 
-  String get sinceMonthLabel =>
-      '${fromMonth.toString().padLeft(2, '0')}/$fromYear';
+  String get sinceMonthLabel {
+    return '${fromMonth.toString().padLeft(2, '0')}/$fromYear';
+  }
 
-  String get availabilityMessage =>
-      'O índice $label possui dados a partir de $availableFromInputLabel.';
+  String get availabilityMessage {
+    return 'O índice $label possui dados a partir de $availableFromInputLabel.';
+  }
 
   DateTime latestAllowedEndDate(DateTime initialDate) {
     final year = initialDate.year + 10;

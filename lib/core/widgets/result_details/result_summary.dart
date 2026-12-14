@@ -6,16 +6,21 @@ class ResultSegment {
   const ResultSegment(this.label, this.percent);
 
   @override
-  bool operator ==(Object other) =>
-      other is ResultSegment &&
-      other.label == label &&
-      other.percent == percent;
+  bool operator ==(Object other) {
+    return other is ResultSegment &&
+        other.label == label &&
+        other.percent == percent;
+  }
 
   @override
-  int get hashCode => Object.hash(label, percent);
+  int get hashCode {
+    return Object.hash(label, percent);
+  }
 
   @override
-  String toString() => '$label $percent%';
+  String toString() {
+    return '$label $percent%';
+  }
 }
 
 /// Linha de detalhe: rótulo à esquerda, valor já formatado à direita.
@@ -26,14 +31,21 @@ class ResultDetailLine {
   const ResultDetailLine(this.label, this.value);
 
   @override
-  bool operator ==(Object other) =>
-      other is ResultDetailLine && other.label == label && other.value == value;
+  bool operator ==(Object other) {
+    return other is ResultDetailLine &&
+        other.label == label &&
+        other.value == value;
+  }
 
   @override
-  int get hashCode => Object.hash(label, value);
+  int get hashCode {
+    return Object.hash(label, value);
+  }
 
   @override
-  String toString() => '$label: $value';
+  String toString() {
+    return '$label: $value';
+  }
 }
 
 /// Composição do resultado: o que é da pessoa ([own]) e o que é juros,
@@ -64,7 +76,9 @@ class ResultComposition {
   }
 
   /// Texto lido pelo TalkBack, ex.: "Emprestado 88%, Juros 12%".
-  String get semanticsLabel => '$own, $other';
+  String get semanticsLabel {
+    return '$own, $other';
+  }
 }
 
 /// Tudo o que o [ResultDetails] mostra abaixo da lista de campos.

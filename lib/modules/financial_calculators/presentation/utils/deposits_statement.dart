@@ -59,5 +59,6 @@ BandStatement depositsStatement({
   return statements[calculatedField]!();
 }
 
-String depositsMissingFieldsMessage(Set<FinancialCalculationTarget> empty) =>
-    missingFieldsMessage(empty, depositsFieldName);
+String depositsMissingFieldsMessage(Set<FinancialCalculationTarget> empty) {
+  return missingFieldsMessage(empty, depositsFieldName);
+}

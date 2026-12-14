@@ -9,9 +9,14 @@ class CoreModule extends Module {
   static const connectTimeout = Duration(seconds: 10);
   static const receiveTimeout = Duration(seconds: 20);
 
-  static Dio createDio() => Dio(
-    BaseOptions(connectTimeout: connectTimeout, receiveTimeout: receiveTimeout),
-  );
+  static Dio createDio() {
+    return Dio(
+      BaseOptions(
+        connectTimeout: connectTimeout,
+        receiveTimeout: receiveTimeout,
+      ),
+    );
+  }
 
   @override
   void binds(Injector i) {

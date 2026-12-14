@@ -41,12 +41,14 @@ void main() {
     );
   });
 
-  Metric cached() => Metric(
-    anualRate: 15,
-    variationPercent: 0,
-    sparklineData: const [15, 15],
-    updatedAt: DateTime(2026, 10, 21),
-  );
+  Metric cached() {
+    return Metric(
+      anualRate: 15,
+      variationPercent: 0,
+      sparklineData: const [15, 15],
+      updatedAt: DateTime(2026, 10, 21),
+    );
+  }
 
   void networkFails() {
     when(() => repository.getSelicRate()).thenAnswer(

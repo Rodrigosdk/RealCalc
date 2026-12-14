@@ -27,20 +27,24 @@ void main() {
     useCase = CalculateValueCorrectionBuilder();
   });
 
-  ValueCorrectionCubit createCubit() => ValueCorrectionCubit(
-    repository.build(),
-    useCase.build(),
-    ValueCorrectionRequestParser(CorrectionFormDateParser()),
-    ValueCorrectionRequestValidator(ValueCorrectionValidation()),
-  );
+  ValueCorrectionCubit createCubit() {
+    return ValueCorrectionCubit(
+      repository.build(),
+      useCase.build(),
+      ValueCorrectionRequestParser(CorrectionFormDateParser()),
+      ValueCorrectionRequestValidator(ValueCorrectionValidation()),
+    );
+  }
 
   final series = [SeriesPoint(date: DateTime(2024, 1, 1), value: 1.5)];
 
-  Matcher errorWith(Object? message) => isA<ValueCorrectionError>().having(
-    (state) => state.message,
-    'message',
-    message,
-  );
+  Matcher errorWith(Object? message) {
+    return isA<ValueCorrectionError>().having(
+      (state) => state.message,
+      'message',
+      message,
+    );
+  }
 
   group('ValueCorrectionCubit', () {
     blocTest<ValueCorrectionCubit, ValueCorrectionState>(
@@ -196,14 +200,15 @@ void main() {
   group('ValueCorrectionCubit - exceções e respostas fora de ordem', () {
     final answer = SuccessResult<ErrorMessages, List<SeriesPoint>>(series);
 
-    Future<void> calculateIpca(ValueCorrectionCubit cubit, String value) =>
-        cubit.calculate(
-          index: CorrectionIndex.ipca,
-          initialDate: '01/2024',
-          finalDate: '01/2024',
-          percentage: '',
-          value: value,
-        );
+    Future<void> calculateIpca(ValueCorrectionCubit cubit, String value) {
+      return cubit.calculate(
+        index: CorrectionIndex.ipca,
+        initialDate: '01/2024',
+        finalDate: '01/2024',
+        percentage: '',
+        value: value,
+      );
+    }
 
     blocTest<ValueCorrectionCubit, ValueCorrectionState>(
       'exceção ao buscar a série termina em erro, não em carregando',

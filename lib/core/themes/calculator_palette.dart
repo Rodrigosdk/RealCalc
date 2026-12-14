@@ -45,12 +45,15 @@ class CalculatorPalette {
   }
 
   @override
-  bool operator ==(Object other) =>
-      other is CalculatorPalette &&
-      other.solid == solid &&
-      other.onSolid == onSolid &&
-      other.text == text;
+  bool operator ==(Object other) {
+    return other is CalculatorPalette &&
+        other.solid == solid &&
+        other.onSolid == onSolid &&
+        other.text == text;
+  }
 
   @override
-  int get hashCode => Object.hash(solid, onSolid, text);
+  int get hashCode {
+    return Object.hash(solid, onSolid, text);
+  }
 }
