@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:real_calc/shared/cache/model/metric_cache_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/entities/metric.dart';
@@ -18,9 +19,13 @@ class SelicCacheRepository implements ISelicCacheRepository {
   @override
   Future<Metric?> read(SelicPeriod period) async {
     final raw = (await _preferences()).getString(keyFor(period));
+
     if (raw == null) return null;
+
     try {
-      return _fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+
+      return MetricCacheModel.fromJson(json).toEntity();
     } on Object {
       return null;
     }
@@ -30,41 +35,7 @@ class SelicCacheRepository implements ISelicCacheRepository {
   Future<void> save(SelicPeriod period, Metric metric) async {
     await (await _preferences()).setString(
       keyFor(period),
-      jsonEncode(_toJson(metric)),
-    );
-  }
-
-  Map<String, dynamic> _toJson(Metric metric) {
-    return {
-      'anualRate': metric.anualRate,
-      'variationPercent': metric.variationPercent,
-      'sparklineData': metric.sparklineData,
-      'sparklineDates': [
-        for (final date in metric.sparklineDates) date.toIso8601String(),
-      ],
-      'lastDate': metric.lastDate?.toIso8601String(),
-      'updatedAt': metric.updatedAt?.toIso8601String(),
-    };
-  }
-
-  Metric _fromJson(Map<String, dynamic> json) {
-    DateTime? date(Object? value) {
-      return value is String ? DateTime.parse(value) : null;
-    }
-
-    return Metric(
-      anualRate: (json['anualRate'] as num).toDouble(),
-      variationPercent: (json['variationPercent'] as num).toDouble(),
-      sparklineData: [
-        for (final value in json['sparklineData'] as List)
-          (value as num).toDouble(),
-      ],
-      sparklineDates: [
-        for (final value in json['sparklineDates'] as List)
-          DateTime.parse(value as String),
-      ],
-      lastDate: date(json['lastDate']),
-      updatedAt: date(json['updatedAt']),
+      jsonEncode(MetricCacheModel.fromEntity(metric).toJson()),
     );
   }
 }
