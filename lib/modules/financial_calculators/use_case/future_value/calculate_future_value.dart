@@ -27,14 +27,12 @@ class CalculateFutureValue implements ICalculateFutureValue {
   Result<Failure, FinancialCalculation> _calculate(
     FinancialCalculation params,
   ) {
-    final calculatePeriods = _CalculatePeriods();
-
     final calculations = {
       FinancialCalculationTarget.finalValue: _calculateFinalValue,
       FinancialCalculationTarget.interestRate: (params) {
         return _verify.verifyRate(params).flatMap(_calculateRate);
       },
-      FinancialCalculationTarget.periods: calculatePeriods.execute,
+      FinancialCalculationTarget.periods: _calculatePeriods,
       FinancialCalculationTarget.initialValue: _calculateInitialValue,
     };
 
@@ -91,39 +89,25 @@ class CalculateFutureValue implements ICalculateFutureValue {
       params.copyWith(rate: i * 100),
     );
   }
-}
 
-/// Calcula a quantidade de Meses (n):
-class _CalculatePeriods extends CalculateFutureValue {
+  /// Calcula a quantidade de Meses (n):
   /// n = log(VF / VP) / log(1 + i)
-  Result<Failure, FinancialCalculation> execute(FinancialCalculation params) {
-    final i = params.rate / 100;
-    final growth = log(1 + i);
-
-    return _periodsFromFinalValue(
-      params,
-      growth,
-    ).flatMap((periods) => _verifyPeriods(params, periods));
-  }
-
-  Result<Failure, int> _periodsFromFinalValue(
+  Result<Failure, FinancialCalculation> _calculatePeriods(
     FinancialCalculation params,
-    double growth,
   ) {
     return periodsFromMoney(
-      value: params.finalValue,
-      periodsFor: (value) => _periodsFor(value, params.initialValue, growth),
-    );
+          value: params.finalValue,
+          periodsFor: (vf) => _periodsFor(params.copyWith(finalValue: vf)),
+        )
+        .map((n) => params.copyWith(periods: n))
+        .flatMap(_verify.verifyCalculatedPeriods);
   }
 
-  Result<Failure, FinancialCalculation> _verifyPeriods(
-    FinancialCalculation params,
-    int periods,
-  ) {
-    return _verify.verifyCalculatedPeriods(params.copyWith(periods: periods));
-  }
+  double _periodsFor(FinancialCalculation params) {
+    final vp = params.initialValue;
+    final vf = params.finalValue;
+    final i = params.rate / 100;
 
-  double _periodsFor(double value, double initialValue, double growth) {
-    return log(value / initialValue) / growth;
+    return log(vf / vp) / log(1 + i);
   }
 }
