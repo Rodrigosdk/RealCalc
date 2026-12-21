@@ -21,8 +21,7 @@ class FutureValueCubit extends Cubit<FutureValueState> {
           .calculate(params)
           .fold(
             (failure) => emit(FutureValueError(failure.message.first.message)),
-            (value) =>
-                emit(FutureValueCalculated(value, calculatedFieldOf(params))),
+            (value) => emit(FutureValueCalculated(value, calculatedFieldOf(params))),
           );
     } on Object catch (error, stackTrace) {
       addError(error, stackTrace);

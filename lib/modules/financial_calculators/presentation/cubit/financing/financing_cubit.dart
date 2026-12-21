@@ -22,8 +22,7 @@ class FinancingCubit extends Cubit<FinancingState> {
           .calculate(params)
           .fold(
             (failure) => emit(FinancingError(failure.message.first.message)),
-            (value) =>
-                emit(FinancingCalculated(value, calculatedFieldOf(params))),
+            (value) => emit(FinancingCalculated(value, calculatedFieldOf(params))),
           );
     } on Object catch (error, stackTrace) {
       addError(error, stackTrace);
