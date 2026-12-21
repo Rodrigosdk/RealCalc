@@ -1,5 +1,3 @@
-/// Um ponto de uma série do SGS do Banco Central (`{"data": "...", "valor": "..."}`).
-/// Usado pela Selic e pelos índices da Correção de Valores.
 class SgsPointResponse {
   static const String _data = 'data';
   static const String _valor = 'valor';

@@ -7,7 +7,6 @@ import 'infrastructure/repositories/selic_cache_repository.dart';
 import 'infrastructure/repositories/selic_repository.dart';
 import 'use_cases/selic/i_selic_use_case.dart';
 import 'use_cases/selic/selic_use_case.dart';
-import 'use_cases/selic/selic_validation.dart';
 
 class MetricsModule extends Module {
   @override
@@ -18,7 +17,6 @@ class MetricsModule extends Module {
   @override
   void binds(Injector i) {
     i.addLazySingleton<ISelicNetworkOnlyRepository>(SelicRepository.new);
-    i.addLazySingleton<SelicValidation>(SelicValidation.new);
     i.addLazySingleton<ISelicCacheRepository>(() => SelicCacheRepository());
   }
 
@@ -27,7 +25,6 @@ class MetricsModule extends Module {
     i.addLazySingleton<ISelicUseCase>(
       () => SelicUseCase(
         i.get<ISelicNetworkOnlyRepository>(),
-        i.get<SelicValidation>(),
         i.get<ISelicCacheRepository>(),
       ),
     );

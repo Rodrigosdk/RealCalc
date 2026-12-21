@@ -21,16 +21,6 @@ enum ServerErrorMessages implements ErrorMessages {
   const ServerErrorMessages(this.message);
 }
 
-enum SelicValidationMessage implements ErrorMessages {
-  initialDateAfterFinalDate('A data inicial deve ser anterior à data final'),
-  periodExceedsLimit('O período consultado não pode ser maior que 10 anos');
-
-  @override
-  final String message;
-
-  const SelicValidationMessage(this.message);
-}
-
 enum FinancialCalculationValidationMessage implements ErrorMessages {
   allParametersNull('Informe os parâmetros do cálculo'),
   invalidParameterCount(

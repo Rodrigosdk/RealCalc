@@ -1,11 +1,8 @@
 import 'package:real_calc/core/seed_works/error.dart';
 import 'package:real_calc/core/seed_works/result.dart';
-import 'package:real_calc/shared/network/response/sgs_point_response.dart';
+import 'package:real_calc/modules/metrics/domain/entities/selic_point.dart';
+import 'package:real_calc/modules/metrics/domain/enum/selic_period.dart';
 
 abstract class ISelicNetworkOnlyRepository {
-  Future<Result<ErrorMessages, List<SgsPointResponse>>> getSelicRate();
-  Future<Result<ErrorMessages, List<SgsPointResponse>>> getSelicRateByPeriod({
-    required DateTime dataInicial,
-    required DateTime dataFinal,
-  });
+  Future<Result<ErrorMessages, List<SelicPoint>>> getSeries(SelicPeriod period);
 }
